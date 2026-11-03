@@ -5,8 +5,15 @@ class FavouritePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text("THIS IS THE FAVOURITE PAGE", textDirection: TextDirection.ltr)),
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: Center(
+        child: Text(
+          "THIS IS THE FAVOURITE PAGE",
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          textDirection: TextDirection.ltr,
+        ),
+      ),
     );
   }
 }

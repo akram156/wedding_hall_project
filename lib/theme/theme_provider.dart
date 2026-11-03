@@ -1,12 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:wedding_hall_project/theme/app_colors.dart';
 
 class ThemeProvider extends ChangeNotifier {
-  bool _isDarkMode = false;
-  bool get isDarkMode => _isDarkMode;
-  AppColors get mode => _isDarkMode ? AppColors.dark : AppColors.light;
-  void toggleTheme(bool value) {
-    _isDarkMode = value;
+  ThemeMode _themeMode = ThemeMode.light;
+
+  ThemeMode get themeMode => _themeMode;
+
+  bool get isDarkMode => _themeMode == ThemeMode.dark;
+
+  void setThemeMode(ThemeMode mode) {
+    if (_themeMode != mode) {
+      _themeMode = mode;
+      notifyListeners();
+    }
+  }
+
+  void toggleTheme([bool? isDark]) {
+    if (isDark != null) {
+      _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
+    } else {
+      _themeMode = _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    }
     notifyListeners();
   }
 }

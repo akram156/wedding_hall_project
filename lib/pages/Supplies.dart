@@ -5,10 +5,12 @@ class SuppliesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Center(
         child: Text(
           "THIS IS THE SUPPLIES PAGE",
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
           textDirection: TextDirection.ltr,
         ),
       ),
