@@ -26,9 +26,17 @@ void main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
+  TextTheme _getTextTheme(BuildContext context) {
+    final baseTextTheme = Theme.of(context).textTheme;
+    return context.locale.languageCode == 'ar'
+        ? GoogleFonts.tajawalTextTheme(baseTextTheme)
+        : GoogleFonts.interTextTheme(baseTextTheme);
+  }
+
   @override
   Widget build(BuildContext context) {
     final themeProvider = context.watch<ThemeProvider>();
+    final textTheme = _getTextTheme(context);
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -37,10 +45,10 @@ class MyApp extends StatelessWidget {
       supportedLocales: context.supportedLocales,
       locale: context.locale,
       theme: AppTheme.lightTheme.copyWith(
-        textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme),
+        textTheme: textTheme,
       ),
       darkTheme: AppTheme.darkTheme.copyWith(
-        textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme),
+        textTheme: textTheme,
       ),
       themeMode: themeProvider.themeMode,
       home: const ContainerPage(),
