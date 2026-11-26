@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wedding_hall_project/core/constants/app_constants.dart';
 
 class SuppliesPage extends StatelessWidget {
   const SuppliesPage({super.key});
@@ -10,7 +11,9 @@ class SuppliesPage extends StatelessWidget {
       body: Center(
         child: Text(
           "THIS IS THE SUPPLIES PAGE",
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          style: AppTextStyles.screenTitle.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
           textDirection: TextDirection.ltr,
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wedding_hall_project/core/constants/app_constants.dart';
 
 class AppTheme {
   // Figma Selection Colors
@@ -40,6 +41,13 @@ class AppTheme {
     cardTheme: const CardThemeData(
       color: whiteSurface,
       elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.button),
+        minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
+      ),
     ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
       backgroundColor: navBarBackground,
@@ -56,6 +64,13 @@ class AppTheme {
     cardTheme: const CardThemeData(
       color: Color(0xFF231215),
       elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.button),
+        minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
+      ),
     ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
       backgroundColor: Color(0xFF1B0D0F),

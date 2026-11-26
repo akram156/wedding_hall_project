@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wedding_hall_project/core/constants/app_constants.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -10,7 +11,9 @@ class HomePage extends StatelessWidget {
       body: Center(
         child: Text(
           "THIS IS THE HOME PAGE",
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          style: AppTextStyles.screenTitle.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
           textDirection: TextDirection.ltr,
         ),
       ),
