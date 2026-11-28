@@ -9,6 +9,7 @@ class AppTheme {
   static const Color navBarBackground = Color(0xFFF7EDE2); // #F7EDE2 - Bottom Nav Bar Background
   static const Color whiteSurface = Color(0xFFFFFFFF);    // #FFFFFF - Card / Surface
   static const Color lightIvory = Color(0xFFE9DCD1);      // #E9DCD1 - Secondary Surface / Border
+  static const Color oliveGreen = Color(0xFF68744B);      // #68744B - Hall price accent
 
   // Light ColorScheme matching Figma design
   static const ColorScheme lightColorScheme = ColorScheme.light(
