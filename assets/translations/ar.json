@@ -92,5 +92,88 @@
     "guestsCount": "{count} ضيف",
     "removeFavouriteTooltip": "إزالة من المفضلة",
     "removedFromFavourites": "تمت الإزالة من المفضلة"
+  },
+  "onboarding": {
+    "tagline": "زفافك المثالي في مكان واحد",
+    "chooseLanguage": "اختر اللغة :",
+    "langArabic": "العربية",
+    "langFrench": "Français",
+    "langEnglish": "English",
+    "startJourneyAs": "ابدأ رحلتك كـ :",
+    "providerTitle": "مقدم خدمة",
+    "providerSubtitle": "اعرض خدماتك",
+    "clientTitle": "عميل",
+    "clientSubtitle": "تصفح واستكشف",
+    "alreadyHaveAccount": "لديك حساب بالفعل؟",
+    "signInAction": "تسجيل الدخول"
+  },
+  "home": {
+    "heroTitle": "كل ما تحتاجه لتنظيم زفاف أحلامك",
+    "myListings": "إعلاناتي",
+    "featuredHalls": "قاعات مميزة",
+    "featuredSupplies": "مستلزمات مميزة",
+    "seeAll": "عرض الكل"
+  },
+  "listings": {
+    "hallsTitle": "قاعات الأفراح",
+    "suppliesTitle": "مستلزمات الزفاف",
+    "searchHallHint": "ابحث باسم القاعة...",
+    "searchSupplyHint": "ابحث باسم المستلزم...",
+    "filterTooltip": "تصفية النتائج",
+    "clearSearchTooltip": "مسح البحث",
+    "noHallsTitle": "لا توجد قاعات",
+    "noHallsSubtitle": "جرب تعديل عوامل التصفية أو البحث عن موقع آخر.",
+    "noSuppliesTitle": "لا توجد مستلزمات",
+    "noSuppliesSubtitle": "جرب تعديل عوامل التصفية أو البحث عن شيء آخر.",
+    "clearFilters": "إعادة ضبط التصفية",
+    "favouriteTooltip": "إضافة إلى المفضلة",
+    "categories": {
+      "decoration": "الديكور",
+      "dresses": "فساتين الزفاف",
+      "cars": "سيارات الزفاف",
+      "lighting": "الإضاءة",
+      "catering": "الضيافة"
+    }
+  },
+  "filter": {
+    "title": "تصفية",
+    "wilaya": "الولاية",
+    "selectWilaya": "اختر الولاية",
+    "commune": "البلدية",
+    "selectCommune": "اختر البلدية",
+    "capacity": "السعة",
+    "capacityHint": "مثال 200",
+    "category": "الفئة",
+    "selectCategory": "اختر الفئة",
+    "availability": "التوفر",
+    "pickDate": "اختر تاريخاً",
+    "priceRange": "نطاق السعر",
+    "priceMinLabel": "0 دج",
+    "priceMaxLabel": "+500,000 دج",
+    "applyFilter": "تطبيق التصفية",
+    "reset": "إعادة ضبط"
+  },
+  "details": {
+    "aboutHall": "عن هذه القاعة",
+    "aboutSupply": "عن هذا المستلزم",
+    "deliveryAvailable": "التوصيل متاح",
+    "location": "الموقع",
+    "mapsButton": "الخرائط",
+    "availabilityCalendar": "تقويم التوفر",
+    "available": "متاح",
+    "booked": "محجوز",
+    "phone": "اتصال",
+    "whatsapp": "واتساب",
+    "previousMonthTooltip": "الشهر السابق",
+    "nextMonthTooltip": "الشهر التالي",
+    "mapUnavailable": "معاينة الموقع: {address}",
+    "phoneUnavailable": "اتصل بـ {phone}",
+    "whatsappUnavailable": "واتساب {phone}",
+    "features": {
+      "kitchen": "مطبخ",
+      "separateRooms": "غرف منفصلة",
+      "parking": "موقف سيارات",
+      "airConditioner": "مكيف هواء"
+    }
   }
 }

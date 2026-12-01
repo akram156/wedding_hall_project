@@ -92,5 +92,88 @@
     "guestsCount": "{count} guests",
     "removeFavouriteTooltip": "Remove from favourites",
     "removedFromFavourites": "Removed from favourites"
+  },
+  "onboarding": {
+    "tagline": "your perfect wedding in one place",
+    "chooseLanguage": "Choose the language :",
+    "langArabic": "العربية",
+    "langFrench": "French",
+    "langEnglish": "English",
+    "startJourneyAs": "start your journey as :",
+    "providerTitle": "Provider",
+    "providerSubtitle": "list your services",
+    "clientTitle": "Client",
+    "clientSubtitle": "browse & explore",
+    "alreadyHaveAccount": "already have an account?",
+    "signInAction": "Sign In"
+  },
+  "home": {
+    "heroTitle": "Everything you need to manage your dream wedding",
+    "myListings": "My listings",
+    "featuredHalls": "Featured Halls",
+    "featuredSupplies": "Featured Supplies",
+    "seeAll": "see all"
+  },
+  "listings": {
+    "hallsTitle": "Wedding Halls",
+    "suppliesTitle": "Wedding Supplies",
+    "searchHallHint": "search hall by name...",
+    "searchSupplyHint": "search supply by name...",
+    "filterTooltip": "Filter listings",
+    "clearSearchTooltip": "Clear search",
+    "noHallsTitle": "No halls found",
+    "noHallsSubtitle": "Try adjusting your filters or search for a different location.",
+    "noSuppliesTitle": "No supplies found",
+    "noSuppliesSubtitle": "Try adjusting your filters or search for something else.",
+    "clearFilters": "Clear filters",
+    "favouriteTooltip": "Add to favourites",
+    "categories": {
+      "decoration": "Decoration",
+      "dresses": "Dresses",
+      "cars": "Wedding Cars",
+      "lighting": "Lighting",
+      "catering": "Catering"
+    }
+  },
+  "filter": {
+    "title": "Filter",
+    "wilaya": "Wilaya",
+    "selectWilaya": "Select wilaya",
+    "commune": "Commune",
+    "selectCommune": "Select commune",
+    "capacity": "Capacity",
+    "capacityHint": "eg 200",
+    "category": "Category",
+    "selectCategory": "Select category",
+    "availability": "Availability",
+    "pickDate": "Pick a date",
+    "priceRange": "Price range",
+    "priceMinLabel": "0 DA",
+    "priceMaxLabel": "+500,000 DA",
+    "applyFilter": "Apply filter",
+    "reset": "Reset"
+  },
+  "details": {
+    "aboutHall": "About this hall",
+    "aboutSupply": "About this supply",
+    "deliveryAvailable": "Delivery available",
+    "location": "Location",
+    "mapsButton": "Maps",
+    "availabilityCalendar": "Availability calendar",
+    "available": "Available",
+    "booked": "Booked",
+    "phone": "Phone",
+    "whatsapp": "Whatsapp",
+    "previousMonthTooltip": "Previous month",
+    "nextMonthTooltip": "Next month",
+    "mapUnavailable": "Map preview: {address}",
+    "phoneUnavailable": "Call {phone}",
+    "whatsappUnavailable": "WhatsApp {phone}",
+    "features": {
+      "kitchen": "Kitchen",
+      "separateRooms": "Separate rooms",
+      "parking": "Parking",
+      "airConditioner": "Air conditioner"
+    }
   }
 }
