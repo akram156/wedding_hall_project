@@ -15,7 +15,7 @@ class OnboardingBackdrop extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Image.asset(
-          'assets/images/sample_hall.png',
+          'assets/images/onboarding_lang_and user_type_bg.png',
           fit: BoxFit.cover,
           excludeFromSemantics: true,
         ),
@@ -24,10 +24,11 @@ class OnboardingBackdrop extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
+              stops: const [0.0, 0.55, 1.0],
               colors: [
-                primaryDark.withValues(alpha: 0.45),
-                primaryDark.withValues(alpha: 0.78),
-                primaryDark.withValues(alpha: 0.94),
+                Colors.transparent,
+                primaryDark.withValues(alpha: 0.35),
+                primaryDark.withValues(alpha: 0.72),
               ],
             ),
           ),

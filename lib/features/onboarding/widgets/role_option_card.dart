@@ -23,16 +23,18 @@ class RoleOptionCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.card,
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.xl)),
         child: Container(
-          constraints: const BoxConstraints(minHeight: AppSizes.avatarProfile),
+          constraints: const BoxConstraints(
+            minHeight: AppSizes.buttonHeight + AppSpacing.md,
+          ),
           padding: const EdgeInsetsDirectional.symmetric(
             horizontal: AppSpacing.md,
-            vertical: AppSpacing.lg,
+            vertical: AppSpacing.md,
           ),
           decoration: BoxDecoration(
             color: foreground.withValues(alpha: 0.16),
-            borderRadius: AppRadius.card,
+            borderRadius: const BorderRadius.all(Radius.circular(AppRadius.xl)),
             border: Border.all(
               color: foreground.withValues(alpha: 0.35),
               width: AppSizes.borderThin,

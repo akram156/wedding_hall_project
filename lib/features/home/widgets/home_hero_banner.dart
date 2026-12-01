@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:wedding_hall_project/core/constants/app_constants.dart';
 
-/// Promotional hero banner displayed at the top of [HomePage].
+/// Full-width promotional hero banner with rounded bottom corners (`AppRadius.heroBanner`).
 class HomeHeroBanner extends StatelessWidget {
   const HomeHeroBanner({super.key});
 
@@ -12,7 +12,7 @@ class HomeHeroBanner extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return ClipRRect(
-      borderRadius: AppRadius.card,
+      borderRadius: AppRadius.heroBanner,
       child: SizedBox(
         height: AppSizes.detailsImageHeight - AppSpacing.xxxl,
         width: double.infinity,
@@ -20,7 +20,7 @@ class HomeHeroBanner extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             Image.asset(
-              'assets/images/sample_hall.png',
+              'assets/images/home_heading_bg.png',
               fit: BoxFit.cover,
               excludeFromSemantics: true,
             ),
@@ -30,14 +30,17 @@ class HomeHeroBanner extends StatelessWidget {
                   begin: AlignmentDirectional.centerStart,
                   end: AlignmentDirectional.centerEnd,
                   colors: [
-                    colorScheme.primary.withValues(alpha: 0.85),
-                    colorScheme.primary.withValues(alpha: 0.45),
+                    Colors.black.withValues(alpha: 0.42),
+                    Colors.transparent,
                   ],
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsetsDirectional.all(AppSpacing.xl),
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.lg,
+              ),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: ConstrainedBox(
@@ -46,7 +49,7 @@ class HomeHeroBanner extends StatelessWidget {
                   ),
                   child: Text(
                     'home.heroTitle'.tr(),
-                    maxLines: 3,
+                    maxLines: 4,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleLarge
                         ?.merge(AppTextStyles.screenTitle)

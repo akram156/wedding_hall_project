@@ -124,11 +124,10 @@ Scope: 8 screens (`SplashPage`, `LanguageSelectionPage`, `RoleSelectionPage`, `H
 ---
 
 ## 6. Design Deviations & Missing Assets to Export
-- **Missing Figma Exports (currently using clean in-repo fallbacks):**
-  1. Dedicated Home Hero Banner image (`HomeHeroBanner` currently overlays a burgundy gradient on `sample_hall.png`).
-  2. Dedicated BMW burgundy car image (`BMW burgundy` currently uses `sample_flowers.png` as fallback).
-  3. Map preview screenshot (`ListingLocationCard` currently draws a clean vector map grid + address pin).
-  4. Empty-search illustration PNG (`EmptyListingsState` currently renders a matching circular burgundy/ivory magnifying-glass + X vector badge).
+- **Integrated Figma Assets:** `welcome_bg.png`, `onboarding_lang_and user_type_bg.png`, `home_heading_bg.png`, and `empty_halls_supplies.png` are wired into Splash, Language/Role Selection, Home Hero Banner, and Empty Halls/Supplies states.
+- **Remaining Missing Figma Exports (currently using clean in-repo fallbacks):**
+  1. Dedicated BMW burgundy car image (`BMW burgundy` currently uses `sample_flowers.png`).
+  2. Map preview image (`ListingLocationCard` currently draws a clean vector map grid + address pin).
 - **External Links (`Maps`, `Phone`, `Whatsapp`):** `url_launcher` is not in `pubspec.yaml`, so tapping these buttons currently triggers optional callbacks or a localized `SnackBar` preview.
 - **Constants File:** `AGENTS.md` references `app_sizes.dart`, while the repo uses `lib/core/constants/app_constants.dart`. All tokens were mapped to `app_constants.dart` without modifying it.
 

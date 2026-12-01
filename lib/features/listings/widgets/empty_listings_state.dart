@@ -28,48 +28,11 @@ class EmptyListingsState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
+            Image.asset(
+              'assets/images/empty_halls_supplies.png',
               width: AppSizes.emptyStateIllustration,
               height: AppSizes.emptyStateIllustration,
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest.withValues(
-                  alpha: 0.55,
-                ),
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(
-                    Icons.search_rounded,
-                    size: AppSizes.iconLg + AppSpacing.xl,
-                    color: colorScheme.primary,
-                  ),
-                  PositionedDirectional(
-                    bottom: 0,
-                    end: -AppSpacing.xs,
-                    child: Container(
-                      width: AppSizes.avatarEditBadge,
-                      height: AppSizes.avatarEditBadge,
-                      decoration: BoxDecoration(
-                        color: colorScheme.secondary,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: theme.scaffoldBackgroundColor,
-                          width: AppSizes.borderSelected,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.close_rounded,
-                        size: AppSizes.iconSm,
-                        color: colorScheme.onSecondary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              fit: BoxFit.contain,
             ),
             const SizedBox(height: AppSpacing.xl),
             Text(

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:wedding_hall_project/core/constants/app_constants.dart';
-import 'package:wedding_hall_project/features/auth/widgets/afrah_floral_background.dart';
 
 /// Initial Afrah splash/welcome screen with floral background, logo, and tagline.
 ///
@@ -57,70 +56,86 @@ class _SplashPageState extends State<SplashPage> {
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _triggerComplete,
-        child: AfrahFloralBackground(
-          child: SafeArea(
-            child: Center(
-              child: Padding(
-                padding: AppSpacing.screenPadding,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Image.asset(
-                      isDark
-                          ? 'assets/images/afrah_logo_dark.png'
-                          : 'assets/images/afrah_logo.png',
-                      width: AppSizes.logoSplash + AppSpacing.xxl,
-                      fit: BoxFit.contain,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      'onboarding.tagline'.tr(),
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium
-                          ?.merge(AppTextStyles.body)
-                          .copyWith(
-                            color: colorScheme.primary.withValues(alpha: 0.85),
-                          ),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    SizedBox(
-                      width: AppSizes.logoSplash,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Divider(
-                              color: colorScheme.primary.withValues(
-                                alpha: 0.45,
-                              ),
-                              thickness: AppSizes.borderThin,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsetsDirectional.symmetric(
-                              horizontal: AppSpacing.sm,
-                            ),
-                            child: Icon(
-                              Icons.diamond,
-                              size: AppSizes.iconXs,
-                              color: colorScheme.primary,
-                            ),
-                          ),
-                          Expanded(
-                            child: Divider(
-                              color: colorScheme.primary.withValues(
-                                alpha: 0.45,
-                              ),
-                              thickness: AppSizes.borderThin,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Image.asset(
+                  isDark
+                      ? 'assets/images/floral_bg_dark.png'
+                      : 'assets/images/welcome_bg.png',
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
                 ),
               ),
             ),
-          ),
+            SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: AppSpacing.screenPadding,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(
+                        isDark
+                            ? 'assets/images/afrah_logo_dark.png'
+                            : 'assets/images/afrah_logo.png',
+                        width: AppSizes.logoSplash + AppSpacing.xxl,
+                        fit: BoxFit.contain,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        'onboarding.tagline'.tr(),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium
+                            ?.merge(AppTextStyles.body)
+                            .copyWith(
+                              color: colorScheme.primary.withValues(
+                                alpha: 0.85,
+                              ),
+                            ),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      SizedBox(
+                        width: AppSizes.logoSplash,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Divider(
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.45,
+                                ),
+                                thickness: AppSizes.borderThin,
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsetsDirectional.symmetric(
+                                horizontal: AppSpacing.sm,
+                              ),
+                              child: Icon(
+                                Icons.diamond,
+                                size: AppSizes.iconXs,
+                                color: colorScheme.primary,
+                              ),
+                            ),
+                            Expanded(
+                              child: Divider(
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.45,
+                                ),
+                                thickness: AppSizes.borderThin,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

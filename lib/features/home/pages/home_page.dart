@@ -120,56 +120,67 @@ class _HomePageState extends State<HomePage> {
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: AppSpacing.screenPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Image.asset(
-                  isDark
-                      ? 'assets/images/afrah_wordmark_dark.png'
-                      : 'assets/images/afrah_wordmark.png',
-                  height: AppSizes.iconLg + AppSpacing.xs,
-                  fit: BoxFit.contain,
+              Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpacing.screenH,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Image.asset(
+                    isDark
+                        ? 'assets/images/afrah_wordmark_dark.png'
+                        : 'assets/images/afrah_wordmark.png',
+                    height: AppSizes.iconLg + AppSpacing.xs,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
               const HomeHeroBanner(),
-              if (widget.showMyListingsCard) ...[
-                const SizedBox(height: AppSpacing.lg),
-                HomeMyListingsCard(onTap: widget.onOpenMyListings),
-              ],
-              const SizedBox(height: AppSpacing.sectionGap),
-              if (provider.isLoadingHome &&
-                  provider.featuredHalls.isEmpty &&
-                  provider.featuredSupplies.isEmpty)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
-                    child: CircularProgressIndicator(),
-                  ),
-                )
-              else ...[
-                HomeFeaturedSection(
-                  title: 'home.featuredHalls'.tr(),
-                  items: provider.featuredHalls,
-                  onSeeAll: widget.onSeeAllHalls,
-                  onListingTap: _handleListingTap,
-                  isFavourite: widget.isFavourite,
-                  onFavouriteToggle: widget.onFavouriteToggle,
+              Padding(
+                padding: AppSpacing.screenPadding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (widget.showMyListingsCard) ...[
+                      HomeMyListingsCard(onTap: widget.onOpenMyListings),
+                      const SizedBox(height: AppSpacing.sectionGap),
+                    ],
+                    if (provider.isLoadingHome &&
+                        provider.featuredHalls.isEmpty &&
+                        provider.featuredSupplies.isEmpty)
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(AppSpacing.xl),
+                          child: CircularProgressIndicator(),
+                        ),
+                      )
+                    else ...[
+                      HomeFeaturedSection(
+                        title: 'home.featuredHalls'.tr(),
+                        items: provider.featuredHalls,
+                        onSeeAll: widget.onSeeAllHalls,
+                        onListingTap: _handleListingTap,
+                        isFavourite: widget.isFavourite,
+                        onFavouriteToggle: widget.onFavouriteToggle,
+                      ),
+                      const SizedBox(height: AppSpacing.sectionGap),
+                      HomeFeaturedSection(
+                        title: 'home.featuredSupplies'.tr(),
+                        items: provider.featuredSupplies,
+                        onSeeAll: widget.onSeeAllSupplies,
+                        onListingTap: _handleListingTap,
+                        isFavourite: widget.isFavourite,
+                        onFavouriteToggle: widget.onFavouriteToggle,
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.sectionGap),
-                HomeFeaturedSection(
-                  title: 'home.featuredSupplies'.tr(),
-                  items: provider.featuredSupplies,
-                  onSeeAll: widget.onSeeAllSupplies,
-                  onListingTap: _handleListingTap,
-                  isFavourite: widget.isFavourite,
-                  onFavouriteToggle: widget.onFavouriteToggle,
-                ),
-              ],
-              const SizedBox(height: AppSpacing.lg),
+              ),
             ],
           ),
         ),

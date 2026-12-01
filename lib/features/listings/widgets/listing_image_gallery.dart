@@ -106,7 +106,47 @@ class _ListingImageGalleryState extends State<ListingImageGallery> {
               ),
             ),
           ),
-          if (images.length > 1)
+          if (images.length > 1) ...[
+            PositionedDirectional(
+              start: AppSpacing.xs,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: IconButton(
+                  onPressed: _currentPage > 0
+                      ? () => _pageController.previousPage(
+                          duration: AppDurations.fast,
+                          curve: Curves.easeOut,
+                        )
+                      : null,
+                  icon: Icon(
+                    Icons.chevron_left_rounded,
+                    color: colorScheme.onPrimary.withValues(alpha: 0.85),
+                    size: AppSizes.iconLg,
+                  ),
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              end: AppSpacing.xs,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: IconButton(
+                  onPressed: _currentPage < images.length - 1
+                      ? () => _pageController.nextPage(
+                          duration: AppDurations.fast,
+                          curve: Curves.easeOut,
+                        )
+                      : null,
+                  icon: Icon(
+                    Icons.chevron_right_rounded,
+                    color: colorScheme.onPrimary.withValues(alpha: 0.85),
+                    size: AppSizes.iconLg,
+                  ),
+                ),
+              ),
+            ),
             PositionedDirectional(
               bottom: AppSpacing.md,
               start: 0,
@@ -134,6 +174,7 @@ class _ListingImageGalleryState extends State<ListingImageGallery> {
                 }),
               ),
             ),
+          ],
         ],
       ),
     );
