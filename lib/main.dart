@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:wedding_hall_project/pages/ContainerPage.dart';
 import 'package:wedding_hall_project/core/theme/app_theme.dart';
 import 'package:wedding_hall_project/core/theme/theme_provider.dart';
+import 'package:wedding_hall_project/pages/listing.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,14 +45,11 @@ class MyApp extends StatelessWidget {
       localizationsDelegates: context.localizationDelegates,
       supportedLocales: context.supportedLocales,
       locale: context.locale,
-      theme: AppTheme.lightTheme.copyWith(
-        textTheme: textTheme,
-      ),
-      darkTheme: AppTheme.darkTheme.copyWith(
-        textTheme: textTheme,
-      ),
+      theme: AppTheme.lightTheme.copyWith(textTheme: textTheme),
+      darkTheme: AppTheme.darkTheme.copyWith(textTheme: textTheme),
       themeMode: themeProvider.themeMode,
-      home: const ContainerPage(),
+      // home: const ContainerPage(),
+      home:  Listing(),
     );
   }
 }
