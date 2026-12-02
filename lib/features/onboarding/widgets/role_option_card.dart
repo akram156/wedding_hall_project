@@ -23,18 +23,25 @@ class RoleOptionCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.xl)),
+        borderRadius: AppRadius.button,
         child: Container(
           constraints: const BoxConstraints(
-            minHeight: AppSizes.buttonHeight + AppSpacing.md,
+            minHeight: AppSizes.buttonHeight + AppSpacing.sm,
           ),
           padding: const EdgeInsetsDirectional.symmetric(
             horizontal: AppSpacing.md,
-            vertical: AppSpacing.md,
+            vertical: AppSpacing.sm + AppSpacing.xxs,
           ),
           decoration: BoxDecoration(
-            color: foreground.withValues(alpha: 0.16),
-            borderRadius: const BorderRadius.all(Radius.circular(AppRadius.xl)),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                foreground.withValues(alpha: 0.22),
+                foreground.withValues(alpha: 0.08),
+              ],
+            ),
+            borderRadius: AppRadius.button,
             border: Border.all(
               color: foreground.withValues(alpha: 0.35),
               width: AppSizes.borderThin,
@@ -48,19 +55,19 @@ class RoleOptionCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium
-                    ?.merge(AppTextStyles.listingName)
+                style: theme.textTheme.titleSmall
+                    ?.merge(AppTextStyles.sectionTitle)
                     .copyWith(color: foreground),
               ),
-              const SizedBox(height: AppSpacing.xs),
+              const SizedBox(height: AppSpacing.xxs),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall
-                    ?.merge(AppTextStyles.caption)
-                    .copyWith(color: foreground.withValues(alpha: 0.85)),
+                style: theme.textTheme.labelSmall
+                    ?.merge(AppTextStyles.navLabel)
+                    .copyWith(color: foreground.withValues(alpha: 0.8)),
               ),
             ],
           ),

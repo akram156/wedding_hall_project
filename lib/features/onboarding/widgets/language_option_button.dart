@@ -26,12 +26,19 @@ class LanguageOptionButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadius.button,
         child: Container(
-          height: AppSizes.buttonHeight,
+          height: AppSizes.buttonHeight - AppSpacing.xs,
           padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: AppSpacing.lg,
+            horizontal: AppSpacing.md,
           ),
           decoration: BoxDecoration(
-            color: foreground.withValues(alpha: 0.16),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                foreground.withValues(alpha: 0.22),
+                foreground.withValues(alpha: 0.08),
+              ],
+            ),
             borderRadius: AppRadius.button,
             border: Border.all(
               color: foreground.withValues(alpha: 0.35),

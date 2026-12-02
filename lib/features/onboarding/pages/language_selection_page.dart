@@ -45,37 +45,50 @@ class LanguageSelectionPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Image.asset(
-                    'assets/images/afrah_logo_dark.png',
-                    width: AppSizes.logoSplash,
+                    'assets/images/afrah_wordmark_dark.png',
+                    width: AppSizes.logoSplash - AppSpacing.lg,
                     fit: BoxFit.contain,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.md),
                   Text(
                     'onboarding.chooseLanguage'.tr(),
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium
-                        ?.merge(AppTextStyles.listingName)
-                        .copyWith(color: foreground),
+                    style: theme.textTheme.bodyMedium
+                        ?.merge(AppTextStyles.body)
+                        .copyWith(color: foreground.withValues(alpha: 0.92)),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  LanguageOptionButton(
-                    label: 'onboarding.langArabic'.tr(),
-                    flagAsset: 'assets/images/flag_ar.png',
-                    onTap: () => _selectLocale(context, const Locale('ar')),
+                  const SizedBox(height: AppSpacing.lg),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth:
+                          AppSizes.logoSplash + AppSpacing.xxxl + AppSpacing.xl,
+                    ),
+                    child: Column(
+                      children: [
+                        LanguageOptionButton(
+                          label: 'onboarding.langArabic'.tr(),
+                          flagAsset: 'assets/images/flag_ar.png',
+                          onTap: () =>
+                              _selectLocale(context, const Locale('ar')),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        LanguageOptionButton(
+                          label: 'onboarding.langFrench'.tr(),
+                          flagAsset: 'assets/images/flag_fr.png',
+                          onTap: () =>
+                              _selectLocale(context, const Locale('fr')),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        LanguageOptionButton(
+                          label: 'onboarding.langEnglish'.tr(),
+                          flagAsset: 'assets/images/flag_en.png',
+                          onTap: () =>
+                              _selectLocale(context, const Locale('en')),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  LanguageOptionButton(
-                    label: 'onboarding.langFrench'.tr(),
-                    flagAsset: 'assets/images/flag_fr.png',
-                    onTap: () => _selectLocale(context, const Locale('fr')),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  LanguageOptionButton(
-                    label: 'onboarding.langEnglish'.tr(),
-                    flagAsset: 'assets/images/flag_en.png',
-                    onTap: () => _selectLocale(context, const Locale('en')),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.lg),
                 ],
               ),
             ),

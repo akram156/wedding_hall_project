@@ -38,39 +38,44 @@ class RoleSelectionPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Image.asset(
-                    'assets/images/afrah_logo_dark.png',
-                    width: AppSizes.logoSplash,
+                    'assets/images/afrah_wordmark_dark.png',
+                    width: AppSizes.logoSplash - AppSpacing.lg,
                     fit: BoxFit.contain,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.md),
                   Text(
                     'onboarding.startJourneyAs'.tr(),
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium
-                        ?.merge(AppTextStyles.listingName)
-                        .copyWith(color: foreground),
+                    style: theme.textTheme.bodyMedium
+                        ?.merge(AppTextStyles.body)
+                        .copyWith(color: foreground.withValues(alpha: 0.92)),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: RoleOptionCard(
-                            title: 'onboarding.providerTitle'.tr(),
-                            subtitle: 'onboarding.providerSubtitle'.tr(),
-                            onTap: onSelectProvider,
+                  const SizedBox(height: AppSpacing.lg),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppSizes.logoSplash * 2,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: RoleOptionCard(
+                              title: 'onboarding.providerTitle'.tr(),
+                              subtitle: 'onboarding.providerSubtitle'.tr(),
+                              onTap: onSelectProvider,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: RoleOptionCard(
-                            title: 'onboarding.clientTitle'.tr(),
-                            subtitle: 'onboarding.clientSubtitle'.tr(),
-                            onTap: onSelectClient,
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: RoleOptionCard(
+                              title: 'onboarding.clientTitle'.tr(),
+                              subtitle: 'onboarding.clientSubtitle'.tr(),
+                              onTap: onSelectClient,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
