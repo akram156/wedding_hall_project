@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:wedding_hall_project/core/constants/app_constants.dart';
+import 'package:wedding_hall_project/core/theme/app_theme.dart';
 
 /// Location map preview card with stylized vector backdrop and "Maps" action button.
 class ListingLocationCard extends StatelessWidget {
