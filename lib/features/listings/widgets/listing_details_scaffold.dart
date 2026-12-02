@@ -132,22 +132,20 @@ class ListingDetailsScaffold extends StatelessWidget {
                     Container(
                       padding: AppSpacing.chipInsets,
                       decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerHighest.withValues(
-                          alpha: 0.65,
-                        ),
+                        color: colorScheme.surface,
                         borderRadius: AppRadius.chip,
                         border: Border.all(
-                          color: colorScheme.outline,
+                          color: AppTheme.oliveGreen.withValues(alpha: 0.5),
                           width: AppSizes.borderThin,
                         ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.local_shipping_outlined,
                             size: AppSizes.iconSm,
-                            color: colorScheme.primary,
+                            color: AppTheme.oliveGreen,
                           ),
                           const SizedBox(width: AppSpacing.xs),
                           Text(
@@ -155,7 +153,7 @@ class ListingDetailsScaffold extends StatelessWidget {
                             style: theme.textTheme.bodySmall
                                 ?.merge(AppTextStyles.caption)
                                 .copyWith(
-                                  color: colorScheme.primary,
+                                  color: AppTheme.oliveGreen,
                                   fontWeight: FontWeight.w600,
                                 ),
                           ),
@@ -194,8 +192,9 @@ class ListingDetailsScaffold extends StatelessWidget {
                             (featureKey) => Container(
                               padding: AppSpacing.chipInsets,
                               decoration: BoxDecoration(
-                                color: colorScheme.surfaceContainerHighest
-                                    .withValues(alpha: 0.6),
+                                color: colorScheme.secondary.withValues(
+                                  alpha: 0.14,
+                                ),
                                 borderRadius: AppRadius.chip,
                               ),
                               child: Text(
@@ -203,7 +202,7 @@ class ListingDetailsScaffold extends StatelessWidget {
                                 style: theme.textTheme.bodySmall
                                     ?.merge(AppTextStyles.caption)
                                     .copyWith(
-                                      color: colorScheme.onSurface,
+                                      color: colorScheme.primary,
                                       fontWeight: FontWeight.w500,
                                     ),
                               ),
@@ -212,12 +211,22 @@ class ListingDetailsScaffold extends StatelessWidget {
                           .toList(),
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.sectionGap),
+                  const SizedBox(height: AppSpacing.lg),
+                  Divider(
+                    color: colorScheme.outline,
+                    thickness: AppSizes.borderThin,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   ListingLocationCard(
                     address: listing.localizedAddress(lang),
                     onOpenMap: onOpenMap,
                   ),
-                  const SizedBox(height: AppSpacing.sectionGap),
+                  const SizedBox(height: AppSpacing.lg),
+                  Divider(
+                    color: colorScheme.outline,
+                    thickness: AppSizes.borderThin,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   AvailabilityCalendarWidget(listing: listing),
                   const SizedBox(height: AppSpacing.lg),
                 ],

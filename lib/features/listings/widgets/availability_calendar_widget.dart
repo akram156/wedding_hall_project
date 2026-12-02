@@ -211,22 +211,22 @@ class _AvailabilityCalendarWidgetState
                   );
                 },
               ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  _LegendItem(
-                    color: AppTheme.oliveGreen,
-                    label: 'details.available'.tr(),
-                  ),
-                  const SizedBox(width: AppSpacing.lg),
-                  _LegendItem(
-                    color: colorScheme.primary,
-                    label: 'details.booked'.tr(),
-                  ),
-                ],
-              ),
             ],
           ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            _LegendItem(
+              color: AppTheme.oliveGreen,
+              label: 'details.available'.tr(),
+            ),
+            const SizedBox(width: AppSpacing.lg),
+            _LegendItem(
+              color: colorScheme.primary,
+              label: 'details.booked'.tr(),
+            ),
+          ],
         ),
       ],
     );

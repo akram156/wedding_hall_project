@@ -36,7 +36,7 @@ class ListingContactBar extends StatelessWidget {
             Expanded(
               child: SizedBox(
                 height: AppSizes.buttonHeight,
-                child: OutlinedButton.icon(
+                child: ElevatedButton.icon(
                   onPressed:
                       onCallTap ??
                       () {
@@ -50,14 +50,12 @@ class ListingContactBar extends StatelessWidget {
                           ),
                         );
                       },
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: colorScheme.surfaceContainerHighest
-                        .withValues(alpha: 0.45),
-                    foregroundColor: colorScheme.primary,
-                    side: BorderSide(
-                      color: colorScheme.outline,
-                      width: AppSizes.borderThin,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: colorScheme.secondary.withValues(
+                      alpha: 0.22,
                     ),
+                    foregroundColor: colorScheme.primary,
+                    elevation: 0,
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppRadius.button,
                     ),

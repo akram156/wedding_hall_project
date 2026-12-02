@@ -44,8 +44,13 @@ class ListingLocationCard extends StatelessWidget {
               children: [
                 CustomPaint(
                   painter: _MapGridPainter(
-                    lineColor: colorScheme.outline,
+                    surfaceColor: colorScheme.surface,
+                    blockColor: colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.45,
+                    ),
                     roadColor: colorScheme.surface,
+                    minorRoadColor: colorScheme.outline.withValues(alpha: 0.6),
+                    parkColor: AppTheme.oliveGreen.withValues(alpha: 0.14),
                   ),
                 ),
                 Center(
@@ -130,41 +135,89 @@ class ListingLocationCard extends StatelessWidget {
 }
 
 class _MapGridPainter extends CustomPainter {
-  const _MapGridPainter({required this.lineColor, required this.roadColor});
+  const _MapGridPainter({
+    required this.surfaceColor,
+    required this.blockColor,
+    required this.roadColor,
+    required this.minorRoadColor,
+    required this.parkColor,
+  });
 
-  final Color lineColor;
+  final Color surfaceColor;
+  final Color blockColor;
   final Color roadColor;
+  final Color minorRoadColor;
+  final Color parkColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final gridPaint = Paint()
-      ..color = lineColor.withValues(alpha: 0.5)
-      ..strokeWidth = 1;
-    final roadPaint = Paint()
-      ..color = roadColor.withValues(alpha: 0.85)
-      ..strokeWidth = 6
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = surfaceColor.withValues(alpha: 0.75),
+    );
+
+    final blockPaint = Paint()..color = blockColor;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(size.width * 0.06, size.height * 0.12, 76, 44),
+        const Radius.circular(6),
+      ),
+      blockPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(size.width * 0.62, size.height * 0.56, 92, 46),
+        const Radius.circular(6),
+      ),
+      blockPaint,
+    );
+
+    canvas.drawOval(
+      Rect.fromLTWH(size.width * 0.72, size.height * 0.14, 68, 42),
+      Paint()..color = parkColor,
+    );
+
+    final minorPaint = Paint()
+      ..color = minorRoadColor
+      ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round;
 
-    for (var x = 0.0; x < size.width; x += 28) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
-    }
-    for (var y = 0.0; y < size.height; y += 28) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
-    }
+    canvas.drawLine(
+      Offset(0, size.height * 0.35),
+      Offset(size.width, size.height * 0.55),
+      minorPaint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.45, 0),
+      Offset(size.width * 0.35, size.height),
+      minorPaint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.12, 0),
+      Offset(size.width * 0.22, size.height),
+      minorPaint,
+    );
+
+    final roadPaint = Paint()
+      ..color = roadColor
+      ..strokeWidth = 7
+      ..strokeCap = StrokeCap.round;
 
     canvas.drawLine(
-      Offset(0, size.height * 0.7),
-      Offset(size.width, size.height * 0.25),
+      Offset(0, size.height * 0.76),
+      Offset(size.width, size.height * 0.24),
       roadPaint,
     );
     canvas.drawLine(
-      Offset(size.width * 0.25, 0),
-      Offset(size.width * 0.65, size.height),
+      Offset(size.width * 0.26, 0),
+      Offset(size.width * 0.66, size.height),
       roadPaint,
     );
   }
 
   @override
   bool shouldRepaint(covariant _MapGridPainter oldDelegate) =>
-      oldDelegate.lineColor != lineColor || oldDelegate.roadColor != roadColor;
+      oldDelegate.surfaceColor != surfaceColor ||
+      oldDelegate.blockColor != blockColor ||
+      oldDelegate.roadColor != roadColor;
 }
