@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:wedding_hall_project/features/favourites/models/temp_listing_item.dart';
 import 'package:wedding_hall_project/features/favourites/repositories/favourites_repository.dart';
 import 'package:wedding_hall_project/features/favourites/repositories/mock_favourites_repository.dart';
+import 'package:wedding_hall_project/features/listings/models/listing_model.dart';
 
 /// Filter options shown in the My Favourites segmented control.
 enum FavouriteFilterTab { all, halls, supplies }
@@ -19,12 +19,15 @@ class FavouritesProvider extends ChangeNotifier {
 
   final FavouritesRepository _repository;
 
-  List<TempListingItem> _items = const [];
+  List<ListingModel> _items = const [];
   FavouriteFilterTab _selectedTab = FavouriteFilterTab.all;
   bool _isLoading = false;
 
   /// All saved items across halls and supplies.
-  List<TempListingItem> get items => _items;
+  List<ListingModel> get items => _items;
+
+  bool isFavourite(ListingModel item) =>
+      _items.any((favourite) => favourite.id == item.id);
 
   /// Currently selected category filter tab.
   FavouriteFilterTab get selectedTab => _selectedTab;
@@ -37,24 +40,24 @@ class FavouritesProvider extends ChangeNotifier {
 
   /// Count of saved halls.
   int get hallsCount =>
-      _items.where((item) => item.type == FavouriteListingType.hall).length;
+      _items.where((item) => item.type == ListingType.hall).length;
 
   /// Count of saved supplies.
   int get suppliesCount =>
-      _items.where((item) => item.type == FavouriteListingType.supply).length;
+      _items.where((item) => item.type == ListingType.supply).length;
 
   /// Items filtered by [_selectedTab].
-  List<TempListingItem> get filteredItems {
+  List<ListingModel> get filteredItems {
     switch (_selectedTab) {
       case FavouriteFilterTab.all:
         return _items;
       case FavouriteFilterTab.halls:
         return _items
-            .where((item) => item.type == FavouriteListingType.hall)
+            .where((item) => item.type == ListingType.hall)
             .toList(growable: false);
       case FavouriteFilterTab.supplies:
         return _items
-            .where((item) => item.type == FavouriteListingType.supply)
+            .where((item) => item.type == ListingType.supply)
             .toList(growable: false);
     }
   }
@@ -80,14 +83,14 @@ class FavouritesProvider extends ChangeNotifier {
   }
 
   /// Removes [item] immediately (optimistic update) and syncs with repository.
-  Future<void> removeFavourite(TempListingItem item) async {
+  Future<void> removeFavourite(ListingModel item) async {
     _items = _items.where((e) => e.id != item.id).toList(growable: false);
     notifyListeners();
     await _repository.removeFavourite(item.id);
   }
 
   /// Toggles favourite state for [item].
-  Future<bool> toggleFavourite(TempListingItem item) async {
+  Future<bool> toggleFavourite(ListingModel item) async {
     final exists = _items.any((e) => e.id == item.id);
     if (exists) {
       await removeFavourite(item);

@@ -64,7 +64,7 @@ class _SplashPageState extends State<SplashPage> {
                 child: Image.asset(
                   isDark
                       ? 'assets/images/floral_bg_dark.png'
-                      : 'assets/images/welcome_bg.png',
+                      : 'assets/images/floral_bg_light.png',
                   fit: BoxFit.cover,
                   excludeFromSemantics: true,
                 ),
@@ -79,8 +79,8 @@ class _SplashPageState extends State<SplashPage> {
                     children: [
                       Image.asset(
                         isDark
-                            ? 'assets/images/afrah_logo_dark.png'
-                            : 'assets/images/afrah_logo.png',
+                            ? 'assets/images/afrah_wordmark_dark.png'
+                            : 'assets/images/afrah_wordmark.png',
                         width: AppSizes.logoSplash + AppSpacing.xxl,
                         fit: BoxFit.contain,
                       ),

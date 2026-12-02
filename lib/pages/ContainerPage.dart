@@ -1,12 +1,20 @@
 import 'package:circle_nav_bar/circle_nav_bar.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:wedding_hall_project/core/constants/app_constants.dart';
-import 'package:wedding_hall_project/pages/Favoutite.dart';
-import 'package:wedding_hall_project/pages/Halls.dart';
-import 'package:wedding_hall_project/pages/Home.dart';
-import 'package:wedding_hall_project/pages/Profile.dart';
-import 'package:wedding_hall_project/pages/Supplies.dart';
+import 'package:wedding_hall_project/core/navigation/app_routes.dart';
+import 'package:wedding_hall_project/features/auth/pages/sign_in_page.dart';
+import 'package:wedding_hall_project/features/auth/pages/sign_up_page.dart';
+import 'package:wedding_hall_project/features/auth/providers/auth_provider.dart';
+import 'package:wedding_hall_project/features/favourites/pages/favourite_page.dart';
+import 'package:wedding_hall_project/features/favourites/providers/favourites_provider.dart';
+import 'package:wedding_hall_project/features/home/pages/home_page.dart';
+import 'package:wedding_hall_project/features/listings/models/listing_model.dart';
+import 'package:wedding_hall_project/features/listings/pages/halls_listing_page.dart';
+import 'package:wedding_hall_project/features/listings/pages/supplies_listing_page.dart';
+import 'package:wedding_hall_project/features/listings/providers/listings_provider.dart';
+import 'package:wedding_hall_project/features/profile/pages/profile_page.dart';
 
 class ContainerPage extends StatefulWidget {
   const ContainerPage({super.key});
@@ -16,16 +24,13 @@ class ContainerPage extends StatefulWidget {
 }
 
 class _ContainerPageState extends State<ContainerPage> {
-  int currentPage = 2; // Default to 'Home' as shown in Figma
-  late final PageController _pageController;
+  static const int _hallsTab = 0;
+  static const int _suppliesTab = 1;
+  static const int _homeTab = 2;
+  static const int _favouritesTab = 3;
 
-  final List<Widget> pages = const [
-    HallsPage(),
-    SuppliesPage(),
-    HomePage(),
-    FavouritePage(),
-    ProfilePage(),
-  ];
+  int currentPage = _homeTab;
+  late final PageController _pageController;
 
   @override
   void initState() {
@@ -39,10 +44,113 @@ class _ContainerPageState extends State<ContainerPage> {
     super.dispose();
   }
 
+  void _jumpToTab(int index) {
+    if (index == currentPage) return;
+    setState(() => currentPage = index);
+    _pageController.jumpToPage(index);
+  }
+
+  void _openListing(ListingModel listing) {
+    Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.listingDetails, arguments: listing);
+  }
+
+  void _openMyListings() {
+    Navigator.of(context).pushNamed(AppRoutes.myListings);
+  }
+
+  void _finishAuthentication(BuildContext routeContext) {
+    Navigator.of(routeContext).pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(builder: (_) => const ContainerPage()),
+      (_) => false,
+    );
+  }
+
+  void _openAuth(BuildContext context, {required bool showSignUp}) {
+    final auth = context.read<AuthProvider>();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (routeContext) => showSignUp
+            ? SignUpPage(
+                authProvider: auth,
+                onBack: () => Navigator.of(routeContext).maybePop(),
+                onRegistered: () => _finishAuthentication(routeContext),
+                onSignInTap: () =>
+                    _replaceAuth(routeContext, showSignUp: false),
+              )
+            : SignInPage(
+                authProvider: auth,
+                onBack: () => Navigator.of(routeContext).maybePop(),
+                onSignedIn: () => _finishAuthentication(routeContext),
+                onSignUpTap: () => _replaceAuth(routeContext, showSignUp: true),
+              ),
+      ),
+    );
+  }
+
+  void _replaceAuth(BuildContext routeContext, {required bool showSignUp}) {
+    final auth = routeContext.read<AuthProvider>();
+    Navigator.of(routeContext).pushReplacement<void, void>(
+      MaterialPageRoute<void>(
+        builder: (nextContext) => showSignUp
+            ? SignUpPage(
+                authProvider: auth,
+                onBack: () => Navigator.of(nextContext).maybePop(),
+                onRegistered: () => _finishAuthentication(nextContext),
+                onSignInTap: () => _replaceAuth(nextContext, showSignUp: false),
+              )
+            : SignInPage(
+                authProvider: auth,
+                onBack: () => Navigator.of(nextContext).maybePop(),
+                onSignedIn: () => _finishAuthentication(nextContext),
+                onSignUpTap: () => _replaceAuth(nextContext, showSignUp: true),
+              ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final auth = context.watch<AuthProvider>();
+    final favourites = context.watch<FavouritesProvider>();
+    final listings = context.read<ListingsProvider>();
+
+    final pages = <Widget>[
+      HallsListingPage(
+        listingsProvider: listings,
+        showBackButton: false,
+        onListingTap: _openListing,
+        isFavourite: favourites.isFavourite,
+        onFavouriteToggle: favourites.toggleFavourite,
+      ),
+      SuppliesListingPage(
+        listingsProvider: listings,
+        showBackButton: false,
+        onListingTap: _openListing,
+        isFavourite: favourites.isFavourite,
+        onFavouriteToggle: favourites.toggleFavourite,
+      ),
+      HomePage(
+        listingsProvider: listings,
+        showMyListingsCard: auth.isProvider,
+        onOpenMyListings: _openMyListings,
+        onSeeAllHalls: () => _jumpToTab(_hallsTab),
+        onSeeAllSupplies: () => _jumpToTab(_suppliesTab),
+        onListingTap: _openListing,
+        isFavourite: favourites.isFavourite,
+        onFavouriteToggle: favourites.toggleFavourite,
+      ),
+      FavouritePage(favouritesProvider: favourites, onListingTap: _openListing),
+      ProfilePage(
+        authProvider: auth,
+        onCreateAccountTap: () => _openAuth(context, showSignUp: true),
+        onOpenMyListings: _openMyListings,
+        onGoToFavourites: () => _jumpToTab(_favouritesTab),
+      ),
+    ];
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -55,19 +163,11 @@ class _ContainerPageState extends State<ContainerPage> {
         textDirection: TextDirection.ltr,
         child: CircleNavBar(
           activeIndex: currentPage,
-          onTap: (index) {
-            setState(() {
-              currentPage = index;
-            });
-            _pageController.animateToPage(
-              index,
-              duration: AppDurations.normal,
-              curve: Curves.easeInOut,
-            );
-          },
+          onTap: _jumpToTab,
           height: AppSizes.bottomNavHeight,
-          circleWidth: 52,
-          color: theme.bottomNavigationBarTheme.backgroundColor ??
+          circleWidth: AppSizes.bottomNavHeight - AppSpacing.md,
+          color:
+              theme.bottomNavigationBarTheme.backgroundColor ??
               theme.scaffoldBackgroundColor,
           circleColor: colorScheme.primary,
           cornerRadius: const BorderRadius.only(
@@ -78,20 +178,60 @@ class _ContainerPageState extends State<ContainerPage> {
           ),
           shadowColor: colorScheme.primary.withAlpha(60),
           circleShadowColor: colorScheme.primary.withAlpha(100),
-          elevation: 7,
-          activeIcons: const [
-            Icon(Icons.storefront_rounded, color: Colors.white, size: 26),
-            Icon(Icons.chair, color: Colors.white, size: 26),
-            Icon(Icons.home_rounded, color: Colors.white, size: 26),
-            Icon(Icons.favorite, color: Colors.white, size: 26),
-            Icon(Icons.account_circle, color: Colors.white, size: 26),
+          elevation: AppSizes.appBarElevation,
+          activeIcons: [
+            Icon(
+              Icons.storefront_rounded,
+              color: colorScheme.onPrimary,
+              size: AppSizes.iconLg,
+            ),
+            Icon(
+              Icons.chair,
+              color: colorScheme.onPrimary,
+              size: AppSizes.iconLg,
+            ),
+            Icon(
+              Icons.home_rounded,
+              color: colorScheme.onPrimary,
+              size: AppSizes.iconLg,
+            ),
+            Icon(
+              Icons.favorite,
+              color: colorScheme.onPrimary,
+              size: AppSizes.iconLg,
+            ),
+            Icon(
+              Icons.account_circle,
+              color: colorScheme.onPrimary,
+              size: AppSizes.iconLg,
+            ),
           ],
           inactiveIcons: [
-            Icon(Icons.storefront_rounded, color: colorScheme.secondary, size: AppSizes.iconMd),
-            Icon(Icons.chair, color: colorScheme.secondary, size: AppSizes.iconMd),
-            Icon(Icons.home_rounded, color: colorScheme.secondary, size: AppSizes.iconMd),
-            Icon(Icons.favorite, color: colorScheme.secondary, size: AppSizes.iconMd),
-            Icon(Icons.account_circle, color: colorScheme.secondary, size: AppSizes.iconMd),
+            Icon(
+              Icons.storefront_rounded,
+              color: colorScheme.secondary,
+              size: AppSizes.iconMd,
+            ),
+            Icon(
+              Icons.chair,
+              color: colorScheme.secondary,
+              size: AppSizes.iconMd,
+            ),
+            Icon(
+              Icons.home_rounded,
+              color: colorScheme.secondary,
+              size: AppSizes.iconMd,
+            ),
+            Icon(
+              Icons.favorite,
+              color: colorScheme.secondary,
+              size: AppSizes.iconMd,
+            ),
+            Icon(
+              Icons.account_circle,
+              color: colorScheme.secondary,
+              size: AppSizes.iconMd,
+            ),
           ],
           levels: [
             'nav.halls'.tr(),
@@ -101,13 +241,13 @@ class _ContainerPageState extends State<ContainerPage> {
             'nav.profile'.tr(),
           ],
           activeLevelsStyle: TextStyle(
-            fontSize: 12,
+            fontSize: AppTextStyles.fsLabel,
             fontWeight: FontWeight.bold,
             color: colorScheme.primary,
           ),
-          inactiveLevelsStyle: const TextStyle(
-            fontSize: 11,
-            color: Colors.transparent,
+          inactiveLevelsStyle: TextStyle(
+            fontSize: AppTextStyles.fsSmall,
+            color: colorScheme.onSurface.withValues(alpha: 0),
           ),
         ),
       ),

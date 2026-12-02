@@ -120,20 +120,34 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _confirmSignOut() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('profile.signOutConfirmTitle'.tr()),
-        content: Text('profile.signOutConfirmBody'.tr()),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text('common.cancel'.tr()),
+      builder: (dialogContext) {
+        final dialogTheme = Theme.of(dialogContext);
+        final dialogTextColor = dialogTheme.colorScheme.onSurface;
+        return AlertDialog(
+          title: Text(
+            'profile.signOutConfirmTitle'.tr(),
+            style: dialogTheme.textTheme.titleLarge?.copyWith(
+              color: dialogTextColor,
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text('profile.signOut'.tr()),
+          content: Text(
+            'profile.signOutConfirmBody'.tr(),
+            style: dialogTheme.textTheme.bodyMedium?.copyWith(
+              color: dialogTextColor,
+            ),
           ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text('common.cancel'.tr()),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text('profile.signOut'.tr()),
+            ),
+          ],
+        );
+      },
     );
     if (confirmed == true) {
       await _authProvider.signOut();
@@ -143,16 +157,30 @@ class _ProfilePageState extends State<ProfilePage> {
   void _showInfoDialog({required String titleKey, required String bodyKey}) {
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(titleKey.tr()),
-        content: Text(bodyKey.tr()),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('common.ok'.tr()),
+      builder: (dialogContext) {
+        final dialogTheme = Theme.of(dialogContext);
+        final dialogTextColor = dialogTheme.colorScheme.onSurface;
+        return AlertDialog(
+          title: Text(
+            titleKey.tr(),
+            style: dialogTheme.textTheme.titleLarge?.copyWith(
+              color: dialogTextColor,
+            ),
           ),
-        ],
-      ),
+          content: Text(
+            bodyKey.tr(),
+            style: dialogTheme.textTheme.bodyMedium?.copyWith(
+              color: dialogTextColor,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text('common.ok'.tr()),
+            ),
+          ],
+        );
+      },
     );
   }
 

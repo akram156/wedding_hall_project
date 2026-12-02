@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wedding_hall_project/core/constants/app_constants.dart';
 import 'package:wedding_hall_project/features/auth/widgets/afrah_screen_header.dart';
-import 'package:wedding_hall_project/features/favourites/models/temp_listing_item.dart';
 import 'package:wedding_hall_project/features/favourites/providers/favourites_provider.dart';
-import 'package:wedding_hall_project/features/favourites/widgets/temp_listing_card.dart';
+import 'package:wedding_hall_project/features/listings/models/listing_model.dart';
+import 'package:wedding_hall_project/widgets/listing_card.dart';
 
 /// My Favourites screen supporting both empty and populated states, segmented
 /// filtering (All / Halls / Supplies), and animated item removal.
@@ -21,7 +21,7 @@ class FavouritePage extends StatefulWidget {
   });
 
   final FavouritesProvider? favouritesProvider;
-  final ValueChanged<TempListingItem>? onListingTap;
+  final ValueChanged<ListingModel>? onListingTap;
   final VoidCallback? onBack;
 
   @override
@@ -123,15 +123,16 @@ class _FavouritePageState extends State<FavouritePage> {
                                             ),
                                         itemBuilder: (context, index) {
                                           final item = items[index];
-                                          return TempListingCard(
+                                          return ListingCard(
                                             key: ValueKey(item.id),
-                                            item: item,
+                                            listing: item,
+                                            isFavourite: true,
+                                            onFavouriteToggle: () =>
+                                                _provider.removeFavourite(item),
                                             onTap: widget.onListingTap != null
                                                 ? () =>
                                                       widget.onListingTap!(item)
                                                 : null,
-                                            onRemoveFavourite: () =>
-                                                _provider.removeFavourite(item),
                                           );
                                         },
                                       ),

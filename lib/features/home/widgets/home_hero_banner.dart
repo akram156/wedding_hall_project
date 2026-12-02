@@ -9,7 +9,6 @@ class HomeHeroBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     return ClipRRect(
       borderRadius: AppRadius.heroBanner,
@@ -53,7 +52,10 @@ class HomeHeroBanner extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleLarge
                         ?.merge(AppTextStyles.screenTitle)
-                        .copyWith(color: colorScheme.onPrimary),
+                        .copyWith(
+                          fontSize: AppTextStyles.fsDisplay,
+                          color: Colors.white,
+                        ),
                   ),
                 ),
               ),

@@ -2,9 +2,22 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:wedding_hall_project/core/navigation/app_routes.dart';
 import 'package:wedding_hall_project/pages/ContainerPage.dart';
 import 'package:wedding_hall_project/core/theme/app_theme.dart';
 import 'package:wedding_hall_project/core/theme/theme_provider.dart';
+import 'package:wedding_hall_project/pages/listing.dart';
+import 'package:wedding_hall_project/features/auth/pages/sign_in_page.dart';
+import 'package:wedding_hall_project/features/auth/pages/sign_up_page.dart';
+import 'package:wedding_hall_project/features/auth/providers/auth_provider.dart';
+import 'package:wedding_hall_project/features/favourites/providers/favourites_provider.dart';
+import 'package:wedding_hall_project/features/listings/models/listing_model.dart';
+import 'package:wedding_hall_project/features/listings/pages/hall_details_page.dart';
+import 'package:wedding_hall_project/features/listings/pages/supply_details_page.dart';
+import 'package:wedding_hall_project/features/listings/providers/listings_provider.dart';
+import 'package:wedding_hall_project/features/onboarding/pages/language_selection_page.dart';
+import 'package:wedding_hall_project/features/onboarding/pages/role_selection_page.dart';
+import 'package:wedding_hall_project/features/onboarding/pages/splash_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,8 +28,13 @@ void main() async {
       supportedLocales: const [Locale('en'), Locale('ar')],
       path: 'assets/translations',
       fallbackLocale: const Locale('en'),
-      child: ChangeNotifierProvider(
-        create: (_) => ThemeProvider(),
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => ThemeProvider()),
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
+          ChangeNotifierProvider(create: (_) => ListingsProvider()),
+          ChangeNotifierProvider(create: (_) => FavouritesProvider()),
+        ],
         child: const MyApp(),
       ),
     ),
@@ -44,14 +62,118 @@ class MyApp extends StatelessWidget {
       localizationsDelegates: context.localizationDelegates,
       supportedLocales: context.supportedLocales,
       locale: context.locale,
-      theme: AppTheme.lightTheme.copyWith(
-        textTheme: textTheme,
-      ),
-      darkTheme: AppTheme.darkTheme.copyWith(
-        textTheme: textTheme,
-      ),
+      theme: AppTheme.lightTheme.copyWith(textTheme: textTheme),
+      darkTheme: AppTheme.darkTheme.copyWith(textTheme: textTheme),
       themeMode: themeProvider.themeMode,
-      home: const ContainerPage(),
+      routes: {AppRoutes.myListings: (_) => Listing()},
+      onGenerateRoute: (settings) {
+        if (settings.name != AppRoutes.listingDetails) return null;
+        final listing = settings.arguments;
+        if (listing is! ListingModel) return null;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (context) {
+            final favourites = context.read<FavouritesProvider>();
+            void onToggle() {
+              favourites.toggleFavourite(listing);
+            }
+            return ListenableBuilder(
+              listenable: favourites,
+              builder: (context, _) {
+                final isFavourite = favourites.items.any(
+                  (item) => item.id == listing.id,
+                );
+                return listing.type == ListingType.hall
+                    ? HallDetailsPage(
+                        listing: listing,
+                        isFavourite: isFavourite,
+                        onFavouriteToggle: onToggle,
+                      )
+                    : SupplyDetailsPage(
+                        listing: listing,
+                        isFavourite: isFavourite,
+                        onFavouriteToggle: onToggle,
+                      );
+              },
+            );
+          },
+        );
+      },
+      home: const AppLaunchFlow(),
+    );
+  }
+}
+
+class AppLaunchFlow extends StatelessWidget {
+  const AppLaunchFlow({super.key});
+
+  void _openContainer(BuildContext context) {
+    Navigator.of(context).pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(builder: (_) => const ContainerPage()),
+      (_) => false,
+    );
+  }
+
+  void _openAuth(
+    BuildContext context, {
+    required bool signUp,
+    bool replace = false,
+  }) {
+    final auth = context.read<AuthProvider>();
+    final route = MaterialPageRoute<void>(
+      builder: (authContext) => signUp
+          ? SignUpPage(
+              authProvider: auth,
+              onBack: () => Navigator.of(authContext).maybePop(),
+              onRegistered: () => _openContainer(authContext),
+              onSignInTap: () =>
+                  _openAuth(authContext, signUp: false, replace: true),
+            )
+          : SignInPage(
+              authProvider: auth,
+              onBack: () => Navigator.of(authContext).maybePop(),
+              onSignedIn: () => _openContainer(authContext),
+              onSignUpTap: () =>
+                  _openAuth(authContext, signUp: true, replace: true),
+            ),
+    );
+    if (replace) {
+      Navigator.of(context).pushReplacement<void, void>(route);
+    } else {
+      Navigator.of(context).push<void>(route);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SplashPage(
+      onComplete: () {
+        Navigator.of(context).pushReplacement<void, void>(
+          MaterialPageRoute<void>(
+            builder: (languageContext) => LanguageSelectionPage(
+              onLanguageSelected: (_) {
+                Navigator.of(languageContext).pushReplacement<void, void>(
+                  MaterialPageRoute<void>(
+                    builder: (roleContext) => RoleSelectionPage(
+                      onSelectProvider: () =>
+                          _openAuth(roleContext, signUp: true),
+                      onSelectClient: () {
+                        Navigator.of(roleContext).pushAndRemoveUntil<void>(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const ContainerPage(),
+                          ),
+                          (_) => false,
+                        );
+                      },
+                      onSignInTap: () => _openAuth(roleContext, signUp: false),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }

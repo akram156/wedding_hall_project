@@ -1,16 +1,10 @@
-import 'package:wedding_hall_project/features/favourites/models/temp_listing_item.dart';
+import 'package:wedding_hall_project/features/listings/models/listing_model.dart';
 
-/// Contract for reading and toggling the user's saved favourite listings.
-///
-/// Swap [MockFavouritesRepository] for a Firestore/local persistence implementation
-/// without changing the UI.
+/// Contract for reading and toggling the user's saved listings.
 abstract class FavouritesRepository {
-  /// Returns the current list of favourite listings.
-  Future<List<TempListingItem>> getFavourites();
+  Future<List<ListingModel>> getFavourites();
 
-  /// Toggles favourite state for [item]. Returns `true` if added, `false` if removed.
-  Future<bool> toggleFavourite(TempListingItem item);
+  Future<bool> toggleFavourite(ListingModel item);
 
-  /// Removes the listing matching [listingId] from favourites.
   Future<void> removeFavourite(String listingId);
 }
