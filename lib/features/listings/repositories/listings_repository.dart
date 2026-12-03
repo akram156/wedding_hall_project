@@ -15,4 +15,15 @@ abstract class ListingsRepository {
   });
 
   Future<ListingModel?> getListingById(String id);
+
+  Future<List<ListingModel>> getProviderListings(
+    String ownerId, {
+    ListingType? type,
+  });
+
+  Future<ListingModel> createListing(ListingModel listing);
+
+  Future<ListingModel> updateListing(ListingModel listing);
+
+  Future<void> deleteListing(String id);
 }

@@ -415,14 +415,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                       );
                                     },
                                     onSelectFrench: () {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            'profile.frenchComingSoon'.tr(),
-                                          ),
-                                        ),
+                                      context.setLocale(const Locale('fr'));
+                                      setState(
+                                        () => _isLanguageExpanded = false,
                                       );
                                     },
                                     onSelectEnglish: () {
@@ -535,7 +530,6 @@ class _LanguageOptionsPanel extends StatelessWidget {
           flagAsset: 'assets/images/flag_fr.png',
           label: 'profile.langFrench'.tr(),
           isSelected: currentLanguageCode == 'fr',
-          trailingBadge: 'common.comingSoon'.tr(),
           onTap: onSelectFrench,
         ),
         _LanguageOptionRow(
@@ -555,20 +549,17 @@ class _LanguageOptionRow extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onTap,
-    this.trailingBadge,
   });
 
   final String flagAsset;
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
-  final String? trailingBadge;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final mutedColor = colorScheme.onSurface.withValues(alpha: 0.55);
 
     return InkWell(
       onTap: onTap,
@@ -609,13 +600,6 @@ class _LanguageOptionRow extends StatelessWidget {
                       ),
                 ),
               ),
-              if (trailingBadge != null)
-                Text(
-                  trailingBadge!,
-                  style: theme.textTheme.labelSmall
-                      ?.merge(AppTextStyles.caption)
-                      .copyWith(color: mutedColor),
-                ),
             ],
           ),
         ),

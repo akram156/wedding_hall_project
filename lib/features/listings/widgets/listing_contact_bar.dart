@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:wedding_hall_project/core/constants/app_constants.dart';
 
 /// Bottom sticky/footer contact bar with Phone and WhatsApp pill actions.
@@ -16,6 +17,46 @@ class ListingContactBar extends StatelessWidget {
   final String whatsapp;
   final VoidCallback? onCallTap;
   final VoidCallback? onWhatsAppTap;
+
+  Future<void> _launchPhone(BuildContext context) async {
+    final cleaned = phone.replaceAll(RegExp(r'[\s\-()]'), '');
+    final uri = Uri(scheme: 'tel', path: cleaned);
+    try {
+      final launched = await launchUrl(uri);
+      if (launched || !context.mounted) return;
+    } catch (_) {
+      if (!context.mounted) return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('details.phoneUnavailable'.tr(namedArgs: {'phone': phone})),
+      ),
+    );
+  }
+
+  Future<void> _launchWhatsApp(BuildContext context) async {
+    var digits = whatsapp.replaceAll(RegExp(r'[^\d]'), '');
+    if (digits.startsWith('0')) {
+      digits = '213${digits.substring(1)}';
+    }
+    final uri = Uri.parse('https://wa.me/$digits');
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (launched || !context.mounted) return;
+    } catch (_) {
+      if (!context.mounted) return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'details.whatsappUnavailable'.tr(namedArgs: {'phone': whatsapp}),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,19 +78,7 @@ class ListingContactBar extends StatelessWidget {
               child: SizedBox(
                 height: AppSizes.buttonHeight,
                 child: ElevatedButton.icon(
-                  onPressed:
-                      onCallTap ??
-                      () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'details.phoneUnavailable'.tr(
-                                namedArgs: {'phone': phone},
-                              ),
-                            ),
-                          ),
-                        );
-                      },
+                  onPressed: onCallTap ?? () => _launchPhone(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: colorScheme.secondary.withValues(
                       alpha: 0.22,
@@ -81,19 +110,7 @@ class ListingContactBar extends StatelessWidget {
               child: SizedBox(
                 height: AppSizes.buttonHeight,
                 child: ElevatedButton.icon(
-                  onPressed:
-                      onWhatsAppTap ??
-                      () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'details.whatsappUnavailable'.tr(
-                                namedArgs: {'phone': whatsapp},
-                              ),
-                            ),
-                          ),
-                        );
-                      },
+                  onPressed: onWhatsAppTap ?? () => _launchWhatsApp(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: colorScheme.primary,
                     foregroundColor: colorScheme.onPrimary,

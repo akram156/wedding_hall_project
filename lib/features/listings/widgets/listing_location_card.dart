@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:wedding_hall_project/core/constants/app_constants.dart';
 import 'package:wedding_hall_project/core/theme/app_theme.dart';
 
@@ -9,6 +10,27 @@ class ListingLocationCard extends StatelessWidget {
 
   final String address;
   final VoidCallback? onOpenMap;
+
+  Future<void> _launchMaps(BuildContext context) async {
+    final uri = Uri.https('www.google.com', '/maps/search/', {
+      'api': '1',
+      'query': address,
+    });
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (launched || !context.mounted) return;
+    } catch (_) {
+      if (!context.mounted) return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('details.mapUnavailable'.tr(namedArgs: {'address': address})),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,19 +108,7 @@ class ListingLocationCard extends StatelessWidget {
                   top: AppSpacing.sm,
                   end: AppSpacing.sm,
                   child: ElevatedButton.icon(
-                    onPressed:
-                        onOpenMap ??
-                        () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'details.mapUnavailable'.tr(
-                                  namedArgs: {'address': address},
-                                ),
-                              ),
-                            ),
-                          );
-                        },
+                    onPressed: onOpenMap ?? () => _launchMaps(context),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: colorScheme.primary,
                       foregroundColor: colorScheme.onPrimary,

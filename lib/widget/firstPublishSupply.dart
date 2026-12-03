@@ -1,282 +1,169 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:wedding_hall_project/core/constants/app_constants.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:wedding_hall_project/features/listings/models/algeria_locations.dart';
+import 'package:wedding_hall_project/features/listings/models/listing_model.dart';
+import 'package:wedding_hall_project/widget/publish_form_support.dart';
 
 class Firstpublishsupply extends StatefulWidget {
+  const Firstpublishsupply({
+    super.key,
+    required this.draft,
+    required this.onNext,
+  });
+
+  final PublishListingDraft draft;
   final VoidCallback onNext;
-  Firstpublishsupply({super.key, required this.onNext});
 
   @override
   State<Firstpublishsupply> createState() => _FirstpublishsupplyState();
 }
 
 class _FirstpublishsupplyState extends State<Firstpublishsupply> {
+  final _formKey = GlobalKey<FormState>();
+
+  void _handleNext() {
+    if (_formKey.currentState?.validate() ?? false) {
+      widget.onNext();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final lang = context.locale.languageCode;
+    final communes = widget.draft.selectedWilaya?.communes ?? const <AlgeriaCommune>[];
+
     return Column(
       children: [
-        Container(
-          child: Column(
-            spacing: AppSpacing.s10,
-            children: [
-              Container(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('listing.title'.tr()),
-                    TextField(
-                      decoration: InputDecoration(
-                        hoverColor: Colors.transparent,
-                        hintText: 'listing.supplyTitleHint'.tr(),
-                        hintStyle: Theme.of(context).textTheme.bodyMedium!
-                            .copyWith(
-                              color: Theme.of(context).colorScheme.onSurface
-                                  .withValues(alpha: AppOpacity.hint),
-                              fontSize: AppTextStyles.fsBody,
-                            ),
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                          vertical: AppSpacing.s14,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: AppSizes.borderThin,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                      ),
+        Expanded(
+          child: SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('listing.title'.tr()),
+                  const SizedBox(height: AppSpacing.xs),
+                  TextFormField(
+                    controller: widget.draft.titleController,
+                    textInputAction: TextInputAction.next,
+                    validator: PublishFormHelpers.validateRequired,
+                    decoration: PublishFormHelpers.fieldDecoration(
+                      context,
+                      hint: 'listing.supplyTitleHint'.tr(),
                     ),
-                  ],
-                ),
-              ),
-              Container(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-
-                  children: [
-                    Text('listing.category'.tr()),
-                    DropdownButtonFormField(
-                      decoration: InputDecoration(
-                        hoverColor: Colors.transparent,
-                        hintText: 'listing.categoryHint'.tr(),
-                        hintStyle: Theme.of(context).textTheme.bodyMedium!
-                            .copyWith(
-                              color: Theme.of(context).colorScheme.onSurface
-                                  .withValues(alpha: AppOpacity.hint),
-                              fontSize: AppTextStyles.fsBody,
-                            ),
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                          vertical: AppSpacing.s14,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: AppSizes.borderThin,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                      ),
-                      items: [],
-                      onChanged: (value) {},
+                  ),
+                  const SizedBox(height: AppSpacing.s10),
+                  Text('listing.category'.tr()),
+                  const SizedBox(height: AppSpacing.xs),
+                  DropdownButtonFormField<SupplyCategory>(
+                    initialValue: widget.draft.selectedCategory,
+                    isExpanded: true,
+                    validator: (value) =>
+                        value == null ? 'listing.validation.required'.tr() : null,
+                    decoration: PublishFormHelpers.fieldDecoration(
+                      context,
+                      hint: 'listing.categoryHint'.tr(),
                     ),
-                  ],
-                ),
-              ),
-              Container(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-
-                  children: [
-                    Text('listing.wilaya'.tr()),
-                    DropdownButtonFormField(
-                      decoration: InputDecoration(
-                        hoverColor: Colors.transparent,
-                        hintText: 'listing.wilayaHint'.tr(),
-                        hintStyle: Theme.of(context).textTheme.bodyMedium!
-                            .copyWith(
-                              color: Theme.of(context).colorScheme.onSurface
-                                  .withValues(alpha: AppOpacity.hint),
-                              fontSize: AppTextStyles.fsBody,
-                            ),
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                          vertical: AppSpacing.s14,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: AppSizes.borderThin,
+                    items: SupplyCategory.values
+                        .map(
+                          (cat) => DropdownMenuItem<SupplyCategory>(
+                            value: cat,
+                            child: Text(cat.translationKey.tr()),
                           ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                      ),
-                      items: [],
-                      onChanged: (value) {},
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        widget.draft.selectedCategory = value;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.s10),
+                  Text('listing.wilaya'.tr()),
+                  const SizedBox(height: AppSpacing.xs),
+                  DropdownButtonFormField<AlgeriaLocation>(
+                    initialValue: widget.draft.selectedWilaya,
+                    isExpanded: true,
+                    validator: (value) =>
+                        value == null ? 'listing.validation.required'.tr() : null,
+                    decoration: PublishFormHelpers.fieldDecoration(
+                      context,
+                      hint: 'listing.wilayaHint'.tr(),
                     ),
-                  ],
-                ),
-              ),
-              Container(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-
-                  children: [
-                    Text('listing.daira'.tr()),
-                    DropdownButtonFormField(
-                      decoration: InputDecoration(
-                        hoverColor: Colors.transparent,
-                        hintText: 'listing.dairaHint'.tr(),
-                        hintStyle: Theme.of(context).textTheme.bodyMedium!
-                            .copyWith(
-                              color: Theme.of(context).colorScheme.onSurface
-                                  .withValues(alpha: AppOpacity.hint),
-                              fontSize: AppTextStyles.fsBody,
-                            ),
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                          vertical: AppSpacing.s14,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: AppSizes.borderThin,
+                    items: AlgeriaLocations.wilayas
+                        .map(
+                          (wilaya) => DropdownMenuItem<AlgeriaLocation>(
+                            value: wilaya,
+                            child: Text(wilaya.localizedName(lang)),
                           ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                      ),
-                      items: [],
-                      onChanged: (value) {},
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        widget.draft.selectedWilaya = value;
+                        widget.draft.selectedCommune = null;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.s10),
+                  Text('listing.city'.tr()),
+                  const SizedBox(height: AppSpacing.xs),
+                  DropdownButtonFormField<AlgeriaCommune>(
+                    key: ValueKey(widget.draft.selectedWilaya?.code ?? 'none'),
+                    initialValue: widget.draft.selectedCommune,
+                    isExpanded: true,
+                    validator: (value) =>
+                        value == null ? 'listing.validation.required'.tr() : null,
+                    decoration: PublishFormHelpers.fieldDecoration(
+                      context,
+                      hint: 'listing.cityHint'.tr(),
                     ),
-                  ],
-                ),
-              ),
-
-              Container(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-
-                  children: [
-                    Text('listing.description'.tr()),
-                    TextField(
-                      decoration: InputDecoration(
-                        hoverColor: Colors.transparent,
-                        hintText: 'listing.supplyDescriptionHint'.tr(),
-                        hintStyle: Theme.of(context).textTheme.bodyMedium!
-                            .copyWith(
-                              color: Theme.of(context).colorScheme.onSurface
-                                  .withValues(alpha: AppOpacity.hint),
-                              fontSize: AppTextStyles.fsBody,
-                            ),
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                          vertical: AppSpacing.s14,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: AppSizes.borderThin,
+                    items: communes
+                        .map(
+                          (commune) => DropdownMenuItem<AlgeriaCommune>(
+                            value: commune,
+                            child: Text(commune.localizedName(lang)),
                           ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                      ),
-                      maxLines: 4,
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        widget.draft.selectedCommune = value;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.s10),
+                  Text('listing.description'.tr()),
+                  const SizedBox(height: AppSpacing.xs),
+                  TextFormField(
+                    controller: widget.draft.descriptionController,
+                    maxLines: 4,
+                    validator: PublishFormHelpers.validateRequired,
+                    decoration: PublishFormHelpers.fieldDecoration(
+                      context,
+                      hint: 'listing.supplyDescriptionHint'.tr(),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-        SizedBox(height: AppSpacing.s50),
-        Container(
-          child: TextButton(
-            onPressed: widget.onNext,
-            child: Text(
-              'listing.next'.tr(),
-              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                color: Theme.of(context).colorScheme.onPrimary,
-              ),
-            ),
-            style: TextButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              minimumSize: Size(
-                double.infinity,
-                AppSizes.publicationButtonHeight,
-              ),
+        const SizedBox(height: AppSpacing.md),
+        ElevatedButton(
+          onPressed: _handleNext,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: theme.colorScheme.primary,
+            foregroundColor: theme.colorScheme.onPrimary,
+            minimumSize: const Size(
+              double.infinity,
+              AppSizes.publicationButtonHeight,
             ),
           ),
+          child: Text('listing.next'.tr()),
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wedding_hall_project/core/navigation/app_routes.dart';
 import 'package:wedding_hall_project/pages/ContainerPage.dart';
 import 'package:wedding_hall_project/core/theme/app_theme.dart';
@@ -19,13 +20,18 @@ import 'package:wedding_hall_project/features/onboarding/pages/language_selectio
 import 'package:wedding_hall_project/features/onboarding/pages/role_selection_page.dart';
 import 'package:wedding_hall_project/features/onboarding/pages/splash_page.dart';
 
+const String _hasCompletedOnboardingKey = 'has_completed_onboarding';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  final hasCompletedOnboarding =
+      prefs.getBool(_hasCompletedOnboardingKey) ?? false;
 
   runApp(
     EasyLocalization(
-      supportedLocales: const [Locale('en'), Locale('ar')],
+      supportedLocales: const [Locale('en'), Locale('ar'), Locale('fr')],
       path: 'assets/translations',
       fallbackLocale: const Locale('en'),
       child: MultiProvider(
@@ -35,14 +41,16 @@ void main() async {
           ChangeNotifierProvider(create: (_) => ListingsProvider()),
           ChangeNotifierProvider(create: (_) => FavouritesProvider()),
         ],
-        child: const MyApp(),
+        child: MyApp(initialOnboardingCompleted: hasCompletedOnboarding),
       ),
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.initialOnboardingCompleted = false});
+
+  final bool initialOnboardingCompleted;
 
   TextTheme _getTextTheme(
     BuildContext context, {
@@ -77,7 +85,7 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.lightTheme.copyWith(textTheme: lightTextTheme),
       darkTheme: AppTheme.darkTheme.copyWith(textTheme: darkTextTheme),
       themeMode: themeProvider.themeMode,
-      routes: {AppRoutes.myListings: (_) => Listing()},
+      routes: {AppRoutes.myListings: (_) => const Listing()},
       onGenerateRoute: (settings) {
         if (settings.name != AppRoutes.listingDetails) return null;
         final listing = settings.arguments;
@@ -111,15 +119,26 @@ class MyApp extends StatelessWidget {
           },
         );
       },
-      home: const AppLaunchFlow(),
+      home: AppLaunchFlow(
+        initialOnboardingCompleted: initialOnboardingCompleted,
+      ),
     );
   }
 }
 
 class AppLaunchFlow extends StatelessWidget {
-  const AppLaunchFlow({super.key});
+  const AppLaunchFlow({super.key, this.initialOnboardingCompleted = false});
 
-  void _openContainer(BuildContext context) {
+  final bool initialOnboardingCompleted;
+
+  Future<void> _markOnboardingCompleted() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_hasCompletedOnboardingKey, true);
+  }
+
+  Future<void> _openContainer(BuildContext context) async {
+    await _markOnboardingCompleted();
+    if (!context.mounted) return;
     Navigator.of(context).pushAndRemoveUntil<void>(
       MaterialPageRoute<void>(builder: (_) => const ContainerPage()),
       (_) => false,
@@ -160,6 +179,10 @@ class AppLaunchFlow extends StatelessWidget {
   Widget build(BuildContext context) {
     return SplashPage(
       onComplete: () {
+        if (initialOnboardingCompleted) {
+          _openContainer(context);
+          return;
+        }
         Navigator.of(context).pushReplacement<void, void>(
           MaterialPageRoute<void>(
             builder: (languageContext) => LanguageSelectionPage(
@@ -169,14 +192,7 @@ class AppLaunchFlow extends StatelessWidget {
                     builder: (roleContext) => RoleSelectionPage(
                       onSelectProvider: () =>
                           _openAuth(roleContext, signUp: true),
-                      onSelectClient: () {
-                        Navigator.of(roleContext).pushAndRemoveUntil<void>(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const ContainerPage(),
-                          ),
-                          (_) => false,
-                        );
-                      },
+                      onSelectClient: () => _openContainer(roleContext),
                       onSignInTap: () => _openAuth(roleContext, signUp: false),
                     ),
                   ),

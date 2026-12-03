@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// Type of marketplace listing in Afrah.
 enum ListingType { hall, supply }
 
@@ -42,6 +44,7 @@ class ListingModel {
     this.availableDates = const [],
     this.isFeatured = false,
     this.ownerId,
+    this.memoryImages = const [],
   });
 
   final String id;
@@ -70,6 +73,7 @@ class ListingModel {
   final List<DateTime> availableDates;
   final bool isFeatured;
   final String? ownerId;
+  final List<Uint8List> memoryImages;
 
   String get primaryImage => imageAssets.isNotEmpty
       ? imageAssets.first
@@ -123,6 +127,7 @@ class ListingModel {
     List<DateTime>? availableDates,
     bool? isFeatured,
     String? ownerId,
+    List<Uint8List>? memoryImages,
   }) {
     return ListingModel(
       id: id ?? this.id,
@@ -149,6 +154,7 @@ class ListingModel {
       availableDates: availableDates ?? this.availableDates,
       isFeatured: isFeatured ?? this.isFeatured,
       ownerId: ownerId ?? this.ownerId,
+      memoryImages: memoryImages ?? this.memoryImages,
     );
   }
 }

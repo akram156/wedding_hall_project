@@ -7,7 +7,7 @@ class MockListingsRepository implements ListingsRepository {
   MockListingsRepository({
     this.latency = const Duration(milliseconds: 220),
     List<ListingModel>? seedListings,
-  }) : _listings = seedListings ?? _defaultListings;
+  }) : _listings = List<ListingModel>.from(seedListings ?? _defaultListings);
 
   final Duration latency;
   final List<ListingModel> _listings;
@@ -67,6 +67,45 @@ class MockListingsRepository implements ListingsRepository {
       if (item.id == id) return item;
     }
     return null;
+  }
+
+  @override
+  Future<List<ListingModel>> getProviderListings(
+    String ownerId, {
+    ListingType? type,
+  }) async {
+    await _simulateLatency();
+    return _listings
+        .where(
+          (item) =>
+              item.ownerId == ownerId && (type == null || item.type == type),
+        )
+        .toList(growable: false);
+  }
+
+  @override
+  Future<ListingModel> createListing(ListingModel listing) async {
+    await _simulateLatency();
+    _listings.insert(0, listing);
+    return listing;
+  }
+
+  @override
+  Future<ListingModel> updateListing(ListingModel listing) async {
+    await _simulateLatency();
+    final index = _listings.indexWhere((item) => item.id == listing.id);
+    if (index != -1) {
+      _listings[index] = listing;
+    } else {
+      _listings.insert(0, listing);
+    }
+    return listing;
+  }
+
+  @override
+  Future<void> deleteListing(String id) async {
+    await _simulateLatency();
+    _listings.removeWhere((item) => item.id == id);
   }
 
   List<ListingModel> _filterListings({
@@ -159,6 +198,7 @@ class MockListingsRepository implements ListingsRepository {
       phone: '0554616592',
       whatsapp: '213554616592',
       isFeatured: true,
+      ownerId: 'provider_001',
     ),
     ListingModel(
       id: 'hall-palace-fetes',
@@ -195,6 +235,7 @@ class MockListingsRepository implements ListingsRepository {
       phone: '0550112233',
       whatsapp: '213550112233',
       isFeatured: true,
+      ownerId: 'provider_001',
     ),
     ListingModel(
       id: 'hall-oran-el-bahia',
@@ -296,6 +337,7 @@ class MockListingsRepository implements ListingsRepository {
       phone: '0554616592',
       whatsapp: '213554616592',
       isFeatured: true,
+      ownerId: 'provider_001',
     ),
     ListingModel(
       id: 'supply-wedding-dress',
@@ -337,7 +379,7 @@ class MockListingsRepository implements ListingsRepository {
       supplyCategory: SupplyCategory.cars,
       deliveryAvailable: true,
       imageAssets: const [
-        'assets/images/sample_flowers.png',
+        'assets/images/supply-bmw-burgundy.png',
         'assets/images/sample_hall.png',
       ],
       descriptionEn:
@@ -356,6 +398,7 @@ class MockListingsRepository implements ListingsRepository {
       phone: '0771667788',
       whatsapp: '213771667788',
       isFeatured: true,
+      ownerId: 'provider_001',
     ),
     ListingModel(
       id: 'supply-ambient-lighting',

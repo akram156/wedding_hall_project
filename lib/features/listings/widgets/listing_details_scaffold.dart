@@ -52,12 +52,16 @@ class ListingDetailsScaffold extends StatelessWidget {
           children: [
             ListingImageGallery(
               imageAssets: listing.imageAssets,
+              memoryImages: listing.memoryImages,
               isFavourite: isFavourite,
               onBack: onBack,
               onFavouriteToggle: onFavouriteToggle,
             ),
-            Padding(
-              padding: AppSpacing.screenPadding,
+            SafeArea(
+              top: false,
+              bottom: false,
+              child: Padding(
+                padding: AppSpacing.screenPadding,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -231,6 +235,7 @@ class ListingDetailsScaffold extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                 ],
               ),
+            ),
             ),
           ],
         ),

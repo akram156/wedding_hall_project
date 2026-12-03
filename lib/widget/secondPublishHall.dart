@@ -1,213 +1,196 @@
-import 'package:flutter/material.dart';
-import 'package:wedding_hall_project/core/constants/app_constants.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:wedding_hall_project/core/constants/app_constants.dart';
+import 'package:wedding_hall_project/widget/publish_form_support.dart';
 
 class Secondpublishhall extends StatefulWidget {
+  const Secondpublishhall({
+    super.key,
+    required this.draft,
+    required this.onBack,
+    required this.onNext,
+  });
+
+  final PublishListingDraft draft;
   final VoidCallback onBack;
   final VoidCallback onNext;
-
-  Secondpublishhall({super.key, required this.onBack, required this.onNext});
 
   @override
   State<Secondpublishhall> createState() => _SecondpublishhallState();
 }
 
 class _SecondpublishhallState extends State<Secondpublishhall> {
-  int numberOfRooms = 1;
-  DateTime? selectedDate;
+  final _formKey = GlobalKey<FormState>();
 
-  final Set<String> selectedFeatures = {};
-
-  final List<String> features = [
-    'listing.separateRooms',
-    'listing.parking',
-    'listing.kitchen',
-    'listing.airConditioner',
+  static const List<String> _featureKeys = <String>[
+    'separateRooms',
+    'parking',
+    'kitchen',
+    'airConditioner',
   ];
 
-  // Reusable decoration for text fields
-  InputDecoration fieldDecoration({
-    String? hint,
-    String? prefixText,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      prefixText: prefixText,
-      suffixIcon: suffixIcon,
-      filled: true,
-      fillColor: Theme.of(context).colorScheme.surface,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.lg,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
-      ),
+  Future<void> _chooseDates() async {
+    final now = DateTime.now();
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(2030),
+      initialDateRange: widget.draft.availabilityRange,
     );
+
+    if (range != null && mounted) {
+      setState(() {
+        widget.draft.availabilityRange = range;
+      });
+    }
   }
 
-  Future<void> chooseDate() async {
-    final date = await showDatePicker(
-      context: context,
-      firstDate: DateTime.now(),
-      lastDate: DateTime(2030),
-      initialDate: DateTime.now(),
-    );
-
-    if (date != null) {
-      setState(() {
-        selectedDate = date;
-      });
+  void _handleNext() {
+    if (_formKey.currentState?.validate() ?? false) {
+      widget.onNext();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final lang = context.locale.languageCode;
+    final range = widget.draft.availabilityRange;
+    final dateText = range == null
+        ? 'listing.selectDates'.tr()
+        : '${DateFormat.yMd(lang).format(range.start)} - ${DateFormat.yMd(lang).format(range.end)}';
+
     return Column(
       children: [
-        // Form content
         Expanded(
           child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Features
-                Text('listing.features'.tr()),
-
-                ...features.map((feature) {
-                  return CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    visualDensity: VisualDensity.compact,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    activeColor: Theme.of(context).colorScheme.secondary,
-                    title: Text(
-                      feature.tr(),
-                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                        fontSize: AppTextStyles.fsLabel,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('listing.features'.tr()),
+                  ..._featureKeys.map((key) {
+                    return CheckboxListTile(
+                      contentPadding: EdgeInsetsDirectional.zero,
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      activeColor: colorScheme.secondary,
+                      title: Text(
+                        'listing.$key'.tr(),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: AppTextStyles.fsLabel,
+                        ),
+                      ),
+                      value: widget.draft.selectedFeatureKeys.contains(key),
+                      onChanged: (value) {
+                        setState(() {
+                          if (value == true) {
+                            widget.draft.selectedFeatureKeys.add(key);
+                          } else {
+                            widget.draft.selectedFeatureKeys.remove(key);
+                          }
+                        });
+                      },
+                    );
+                  }),
+                  const Divider(),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('listing.numberOfRooms'.tr()),
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: widget.draft.numberOfRooms > 1
+                                ? () {
+                                    setState(() {
+                                      widget.draft.numberOfRooms--;
+                                    });
+                                  }
+                                : null,
+                            icon: const Icon(Icons.remove),
+                          ),
+                          Text('${widget.draft.numberOfRooms}'),
+                          IconButton(
+                            onPressed: () {
+                              setState(() {
+                                widget.draft.numberOfRooms++;
+                              });
+                            },
+                            icon: const Icon(Icons.add),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const Divider(),
+                  Text('listing.price'.tr()),
+                  const SizedBox(height: AppSpacing.sm),
+                  TextFormField(
+                    controller: widget.draft.priceController,
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.next,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    validator: PublishFormHelpers.validatePositiveInt,
+                    decoration: PublishFormHelpers.fieldDecoration(
+                      context,
+                      hint: '0',
+                      prefixText: '${'common.dzCurrency'.tr()} ',
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.s15),
+                  Text('listing.availability'.tr()),
+                  const SizedBox(height: AppSpacing.sm),
+                  InkWell(
+                    onTap: _chooseDates,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    child: InputDecorator(
+                      decoration: PublishFormHelpers.fieldDecoration(
+                        context,
+                        suffixIcon: Icon(
+                          Icons.calendar_month,
+                          color: colorScheme.secondary,
+                        ),
+                      ),
+                      child: Text(
+                        dateText,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: range == null
+                              ? colorScheme.onSurface.withValues(
+                                  alpha: AppOpacity.hint,
+                                )
+                              : colorScheme.onSurface,
+                        ),
                       ),
                     ),
-                    value: selectedFeatures.contains(feature),
-                    onChanged: (value) {
-                      setState(() {
-                        if (value == true) {
-                          selectedFeatures.add(feature);
-                        } else {
-                          selectedFeatures.remove(feature);
-                        }
-                      });
-                    },
-                  );
-                }),
-
-                Divider(),
-
-                // Number of rooms
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('listing.numberOfRooms'.tr()),
-                    Row(
-                      children: [
-                        IconButton(
-                          onPressed: numberOfRooms > 1
-                              ? () {
-                                  setState(() {
-                                    numberOfRooms--;
-                                  });
-                                }
-                              : null,
-                          icon: Icon(Icons.remove),
-                        ),
-                        Text('$numberOfRooms'),
-                        IconButton(
-                          onPressed: () {
-                            setState(() {
-                              numberOfRooms++;
-                            });
-                          },
-                          icon: Icon(Icons.add),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-
-                Divider(),
-
-                // Price
-                Text('listing.price'.tr()),
-                SizedBox(height: AppSpacing.sm),
-                TextField(
-                  keyboardType: TextInputType.number,
-                  decoration: fieldDecoration(
-                    hint: '0',
-                    prefixText: '${'common.dzCurrency'.tr()} ',
                   ),
-                ),
-
-                SizedBox(height: AppSpacing.s15),
-
-                // Availability
-                Text('listing.availability'.tr()),
-                SizedBox(height: AppSpacing.sm),
-
-                InkWell(
-                  onTap: chooseDate,
-                  child: InputDecorator(
-                    decoration: fieldDecoration(
+                  const SizedBox(height: AppSpacing.s15),
+                  Text('listing.phoneNumber'.tr()),
+                  const SizedBox(height: AppSpacing.sm),
+                  TextFormField(
+                    controller: widget.draft.phoneController,
+                    keyboardType: TextInputType.phone,
+                    validator: PublishFormHelpers.validateAlgerianPhone,
+                    decoration: PublishFormHelpers.fieldDecoration(
+                      context,
+                      hint: 'listing.phoneExampleHint'.tr(),
                       suffixIcon: Icon(
-                        Icons.calendar_month,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
-                    ),
-                    child: Text(
-                      selectedDate == null
-                          ? 'listing.selectDates'.tr()
-                          : '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}',
-                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                        color: selectedDate == null
-                            ? Theme.of(context).colorScheme.onSurface
-                                  .withValues(alpha: AppOpacity.hint)
-                            : Theme.of(context).colorScheme.onSurface,
+                        Icons.phone_outlined,
+                        color: colorScheme.secondary,
                       ),
                     ),
                   ),
-                ),
-
-                SizedBox(height: AppSpacing.s15),
-
-                // Phone number
-                Text('listing.phoneNumber'.tr()),
-                SizedBox(height: AppSpacing.sm),
-                TextField(
-                  keyboardType: TextInputType.phone,
-                  decoration: fieldDecoration(
-                    hint: 'listing.phoneExampleHint'.tr(),
-                    suffixIcon: Icon(
-                      Icons.phone_outlined,
-                      color: Theme.of(context).colorScheme.secondary,
-                    ),
-                  ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+              ),
             ),
           ),
         ),
-
-        SizedBox(height: AppSpacing.s15),
-
-        // Navigation buttons
+        const SizedBox(height: AppSpacing.s15),
         Row(
           children: [
             Expanded(
@@ -215,11 +198,9 @@ class _SecondpublishhallState extends State<Secondpublishhall> {
               child: ElevatedButton(
                 onPressed: widget.onBack,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerHighest,
-                  foregroundColor: Theme.of(context).colorScheme.primary,
-                  minimumSize: Size(
+                  backgroundColor: colorScheme.surfaceContainerHighest,
+                  foregroundColor: colorScheme.primary,
+                  minimumSize: const Size(
                     AppSizes.zero,
                     AppSizes.formActionButtonHeight,
                   ),
@@ -227,15 +208,15 @@ class _SecondpublishhallState extends State<Secondpublishhall> {
                 child: Text('listing.back'.tr()),
               ),
             ),
-            SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               flex: 2,
               child: ElevatedButton(
-                onPressed: widget.onNext,
+                onPressed: _handleNext,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                  minimumSize: Size(
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
+                  minimumSize: const Size(
                     AppSizes.zero,
                     AppSizes.formActionButtonHeight,
                   ),

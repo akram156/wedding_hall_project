@@ -107,34 +107,41 @@ class _FavouritePageState extends State<FavouritePage> {
                                 duration: AppDurations.normal,
                                 child: items.isEmpty
                                     ? const _FavouritesEmptyState()
-                                    : ListView.separated(
-                                        key: ValueKey(_provider.selectedTab),
-                                        padding:
-                                            const EdgeInsetsDirectional.fromSTEB(
-                                              AppSpacing.xl,
-                                              0,
-                                              AppSpacing.xl,
-                                              AppSpacing.xl,
-                                            ),
-                                        itemCount: items.length,
-                                        separatorBuilder: (_, _) =>
-                                            const SizedBox(
-                                              height: AppSpacing.lg,
-                                            ),
-                                        itemBuilder: (context, index) {
-                                          final item = items[index];
-                                          return ListingCard(
-                                            key: ValueKey(item.id),
-                                            listing: item,
-                                            isFavourite: true,
-                                            onFavouriteToggle: () =>
-                                                _provider.removeFavourite(item),
-                                            onTap: widget.onListingTap != null
-                                                ? () =>
-                                                      widget.onListingTap!(item)
-                                                : null,
-                                          );
-                                        },
+                                    : RefreshIndicator(
+                                        onRefresh: () =>
+                                            _provider.loadFavourites(),
+                                        child: ListView.separated(
+                                          key: ValueKey(_provider.selectedTab),
+                                          physics:
+                                              const AlwaysScrollableScrollPhysics(),
+                                          padding:
+                                              const EdgeInsetsDirectional.fromSTEB(
+                                                AppSpacing.xl,
+                                                0,
+                                                AppSpacing.xl,
+                                                AppSpacing.xl,
+                                              ),
+                                          itemCount: items.length,
+                                          separatorBuilder: (_, _) =>
+                                              const SizedBox(
+                                                height: AppSpacing.lg,
+                                              ),
+                                          itemBuilder: (context, index) {
+                                            final item = items[index];
+                                            return ListingCard(
+                                              key: ValueKey(item.id),
+                                              listing: item,
+                                              isFavourite: true,
+                                              onFavouriteToggle: () => _provider
+                                                  .removeFavourite(item),
+                                              onTap: widget.onListingTap != null
+                                                  ? () => widget.onListingTap!(
+                                                      item,
+                                                    )
+                                                  : null,
+                                            );
+                                          },
+                                        ),
                                       ),
                               ),
                       ),

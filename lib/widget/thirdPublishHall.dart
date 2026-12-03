@@ -1,45 +1,53 @@
-import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:wedding_hall_project/core/constants/app_constants.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:wedding_hall_project/pages/confirmPublication.dart';
+import 'package:wedding_hall_project/core/constants/app_constants.dart';
+import 'package:wedding_hall_project/widget/publish_form_support.dart';
 
 class Thirdpublishhall extends StatefulWidget {
-  final VoidCallback onBack;
+  const Thirdpublishhall({
+    super.key,
+    required this.draft,
+    required this.onBack,
+    required this.onSubmit,
+    this.isEditing = false,
+  });
 
-  Thirdpublishhall({super.key, required this.onBack});
+  final PublishListingDraft draft;
+  final VoidCallback onBack;
+  final Future<void> Function() onSubmit;
+  final bool isEditing;
 
   @override
   State<Thirdpublishhall> createState() => _ThirdpublishhallState();
 }
 
 class _ThirdpublishhallState extends State<Thirdpublishhall> {
-  final ImagePicker picker = ImagePicker();
+  final ImagePicker _picker = ImagePicker();
+  bool _isSubmitting = false;
 
-  XFile? coverImage;
-  List<XFile> hallImages = [];
-
-  final TextEditingController notesController = TextEditingController();
-
-  // Select cover image
-  Future<void> pickCoverImage() async {
-    final image = await picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 80,
-    );
-
-    if (image != null) {
+  Future<void> _pickCoverImage() async {
+    try {
+      final image = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+      );
+      if (image == null) return;
+      final bytes = await image.readAsBytes();
+      if (!mounted) return;
       setState(() {
-        coverImage = image;
+        widget.draft.coverBytes = bytes;
       });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('listing.imagePickFailed'.tr())),
+      );
     }
   }
 
-  // Select additional images (maximum 5)
-  Future<void> pickHallImages() async {
-    final remainingImages = 5 - hallImages.length;
-
+  Future<void> _pickHallImages() async {
+    final remainingImages = 5 - widget.draft.extraBytes.length;
     if (remainingImages <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('listing.maximumImagesAllowed'.tr())),
@@ -47,278 +55,253 @@ class _ThirdpublishhallState extends State<Thirdpublishhall> {
       return;
     }
 
-    final images = await picker.pickMultiImage(imageQuality: 80);
+    try {
+      final images = await _picker.pickMultiImage(imageQuality: 80);
+      if (images.isEmpty) return;
 
-    if (images.isNotEmpty) {
+      final pickedBytes = await Future.wait(
+        images.take(remainingImages).map((e) => e.readAsBytes()),
+      );
+      if (!mounted) return;
       setState(() {
-        hallImages.addAll(images.take(remainingImages));
+        widget.draft.extraBytes.addAll(pickedBytes);
       });
 
-      if (images.length > remainingImages && mounted) {
+      if (images.length > remainingImages) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('listing.onlyFiveAdditionalImages'.tr())),
         );
       }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('listing.imagePickFailed'.tr())),
+      );
     }
   }
 
-  void removeHallImage(int index) {
+  void _removeHallImage(int index) {
     setState(() {
-      hallImages.removeAt(index);
+      widget.draft.extraBytes.removeAt(index);
     });
   }
 
-  @override
-  void dispose() {
-    notesController.dispose();
-    super.dispose();
+  Future<void> _handleSubmit() async {
+    if (_isSubmitting) return;
+    if (!widget.draft.hasAnyImage) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('listing.coverImageRequired'.tr())),
+      );
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    try {
+      await widget.onSubmit();
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final hasExistingAsset =
+        widget.draft.coverBytes == null &&
+        widget.draft.existingImageAssets.isNotEmpty;
+
     return Column(
       children: [
-        // Scrollable content
         Expanded(
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. Cover image
                 InkWell(
-                  onTap: pickCoverImage,
+                  onTap: _pickCoverImage,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                   child: Container(
                     width: double.infinity,
                     height: AppSizes.d110,
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
+                      color: colorScheme.surface,
                       borderRadius: BorderRadius.circular(AppRadius.sm),
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                        style: BorderStyle.solid,
-                      ),
+                      border: Border.all(color: colorScheme.outline),
                     ),
-                    child: coverImage == null
+                    child: widget.draft.coverBytes == null && !hasExistingAsset
                         ? Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
                                 Icons.add_photo_alternate_outlined,
-                                color: Theme.of(context).colorScheme.secondary,
+                                color: colorScheme.secondary,
                                 size: AppSizes.d28,
                               ),
-                              SizedBox(height: AppSpacing.sm),
+                              const SizedBox(height: AppSpacing.sm),
                               Text(
                                 'listing.addCoverImage'.tr(),
-                                style: Theme.of(context).textTheme.bodyMedium!
-                                    .copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.secondary,
-                                      fontSize: AppTextStyles.fsLabel,
-                                    ),
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.secondary,
+                                  fontSize: AppTextStyles.fsLabel,
+                                ),
                               ),
                             ],
                           )
                         : Stack(
+                            fit: StackFit.expand,
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.thumbnail,
                                 ),
-                                child: Image.file(
-                                  File(coverImage!.path),
-                                  fit: BoxFit.cover,
-                                  width: double.infinity,
-                                ),
+                                child: widget.draft.coverBytes != null
+                                    ? Image.memory(
+                                        widget.draft.coverBytes!,
+                                        fit: BoxFit.cover,
+                                      )
+                                    : Image.asset(
+                                        widget.draft.existingImageAssets.first,
+                                        fit: BoxFit.cover,
+                                      ),
                               ),
-                              Positioned(
-                                top: AppSpacing.xxs,
-                                right: AppSpacing.xxs,
-                                child: GestureDetector(
-                                  onTap: () {
-                                    setState(() {
-                                      coverImage = null;
-                                    });
-                                  },
-                                  child: CircleAvatar(
-                                    radius: AppSizes.d11,
-                                    backgroundColor: Theme.of(
-                                      context,
-                                    ).colorScheme.surface,
-                                    child: Icon(
-                                      Icons.close,
-                                      size: AppSizes.d14,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary,
+                              if (widget.draft.coverBytes != null)
+                                PositionedDirectional(
+                                  top: AppSpacing.xxs,
+                                  end: AppSpacing.xxs,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        widget.draft.coverBytes = null;
+                                      });
+                                    },
+                                    child: CircleAvatar(
+                                      radius: AppSizes.d11,
+                                      backgroundColor: colorScheme.surface,
+                                      child: Icon(
+                                        Icons.close,
+                                        size: AppSizes.d14,
+                                        color: colorScheme.primary,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
                             ],
                           ),
                   ),
                 ),
-
-                SizedBox(height: AppSpacing.s15),
-
-                // 2. Additional hall images
+                const SizedBox(height: AppSpacing.s15),
                 InkWell(
-                  onTap: pickHallImages,
+                  onTap: _pickHallImages,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                   child: Container(
                     width: double.infinity,
                     height: AppSizes.d48,
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
+                      color: colorScheme.surface,
                       borderRadius: BorderRadius.circular(AppRadius.sm),
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
+                      border: Border.all(color: colorScheme.outline),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.add_photo_alternate_outlined,
-                          color: Theme.of(context).colorScheme.secondary,
+                          color: colorScheme.secondary,
                         ),
-                        SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.sm),
                         Text(
                           'listing.addHallImages'.tr(),
-                          style: Theme.of(context).textTheme.bodyMedium!
-                              .copyWith(
-                                color: Theme.of(context).colorScheme.secondary,
-                                fontSize: AppTextStyles.fsLabel,
-                              ),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.secondary,
+                            fontSize: AppTextStyles.fsLabel,
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
-
-                SizedBox(height: AppSpacing.s15),
-
-                // Selected image thumbnails
-                SizedBox(
-                  height: AppSizes.d75,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: hallImages.length,
-                    itemBuilder: (context, index) {
-                      return Container(
-                        width: AppSizes.d85,
-                        margin: EdgeInsets.only(right: AppSpacing.s10),
-                        child: Stack(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.fieldSmall,
+                if (widget.draft.extraBytes.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.s15),
+                  SizedBox(
+                    height: AppSizes.d75,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: widget.draft.extraBytes.length,
+                      itemBuilder: (context, index) {
+                        return Container(
+                          width: AppSizes.d85,
+                          margin: const EdgeInsetsDirectional.only(
+                            end: AppSpacing.s10,
+                          ),
+                          child: Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.fieldSmall,
+                                ),
+                                child: Image.memory(
+                                  widget.draft.extraBytes[index],
+                                  width: AppSizes.d85,
+                                  height: AppSizes.d75,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
-                              child: Image.file(
-                                File(hallImages[index].path),
-                                width: AppSizes.d85,
-                                height: AppSizes.d75,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-
-                            // Remove image button
-                            Positioned(
-                              top: AppSpacing.xxs,
-                              right: AppSpacing.xxs,
-                              child: GestureDetector(
-                                onTap: () => removeHallImage(index),
-                                child: CircleAvatar(
-                                  radius: AppSizes.d11,
-                                  backgroundColor: Theme.of(
-                                    context,
-                                  ).colorScheme.surface,
-                                  child: Icon(
-                                    Icons.close,
-                                    size: AppSizes.d14,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
+                              PositionedDirectional(
+                                top: AppSpacing.xxs,
+                                end: AppSpacing.xxs,
+                                child: GestureDetector(
+                                  onTap: () => _removeHallImage(index),
+                                  child: CircleAvatar(
+                                    radius: AppSizes.d11,
+                                    backgroundColor: colorScheme.surface,
+                                    child: Icon(
+                                      Icons.close,
+                                      size: AppSizes.d14,
+                                      color: colorScheme.primary,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                ),
-
-                SizedBox(height: AppSpacing.s20),
-
-                // 3. Additional notes
+                ],
+                const SizedBox(height: AppSpacing.s20),
                 Text(
                   'listing.addAdditionalNotes'.tr(),
-                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     fontSize: AppTextStyles.fsLabel,
                   ),
                 ),
-
-                SizedBox(height: AppSpacing.sm),
-
+                const SizedBox(height: AppSpacing.sm),
                 TextField(
-                  controller: notesController,
+                  controller: widget.draft.notesController,
                   maxLines: 4,
-                  decoration: InputDecoration(
-                    hoverColor: Colors.transparent,
-                    hintText: 'listing.notesHint'.tr(),
-                    hintStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(
-                        alpha: AppOpacity.hint,
-                      ),
-                      fontSize: AppTextStyles.fsSmall,
-                    ),
-                    filled: true,
-                    fillColor: Theme.of(context).colorScheme.surface,
-                    contentPadding: EdgeInsets.all(AppSpacing.s14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
-                    ),
+                  decoration: PublishFormHelpers.fieldDecoration(
+                    context,
+                    hint: 'listing.notesHint'.tr(),
                   ),
                 ),
               ],
             ),
           ),
         ),
-
-        SizedBox(height: AppSpacing.s15),
-
-        // Bottom buttons
+        const SizedBox(height: AppSpacing.s15),
         Row(
           children: [
             Expanded(
               child: ElevatedButton(
-                onPressed: widget.onBack,
+                onPressed: _isSubmitting ? null : widget.onBack,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerHighest,
-                  foregroundColor: Theme.of(context).colorScheme.primary,
-                  minimumSize: Size(
+                  backgroundColor: colorScheme.surfaceContainerHighest,
+                  foregroundColor: colorScheme.primary,
+                  minimumSize: const Size(
                     AppSizes.zero,
                     AppSizes.formActionButtonHeight,
                   ),
@@ -326,27 +309,33 @@ class _ThirdpublishhallState extends State<Thirdpublishhall> {
                 child: Text('listing.back'.tr()),
               ),
             ),
-            SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               flex: 2,
               child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ConfimPublication(),
-                    ),
-                  );
-                },
+                onPressed: _isSubmitting ? null : _handleSubmit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.secondary,
-                  foregroundColor: Theme.of(context).colorScheme.onSecondary,
-                  minimumSize: Size(
+                  backgroundColor: colorScheme.secondary,
+                  foregroundColor: colorScheme.onSecondary,
+                  minimumSize: const Size(
                     AppSizes.zero,
                     AppSizes.formActionButtonHeight,
                   ),
                 ),
-                child: Text('listing.publish'.tr()),
+                child: _isSubmitting
+                    ? SizedBox(
+                        width: AppSizes.iconMd,
+                        height: AppSizes.iconMd,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: colorScheme.onSecondary,
+                        ),
+                      )
+                    : Text(
+                        widget.isEditing
+                            ? 'listing.update'.tr()
+                            : 'listing.publish'.tr(),
+                      ),
               ),
             ),
           ],

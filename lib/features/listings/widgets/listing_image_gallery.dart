@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:wedding_hall_project/core/constants/app_constants.dart';
@@ -7,12 +9,14 @@ class ListingImageGallery extends StatefulWidget {
   const ListingImageGallery({
     super.key,
     required this.imageAssets,
+    this.memoryImages = const [],
     required this.isFavourite,
     this.onBack,
     this.onFavouriteToggle,
   });
 
   final List<String> imageAssets;
+  final List<Uint8List> memoryImages;
   final bool isFavourite;
   final VoidCallback? onBack;
   final VoidCallback? onFavouriteToggle;
@@ -41,9 +45,10 @@ class _ListingImageGalleryState extends State<ListingImageGallery> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final images = widget.imageAssets.isNotEmpty
-        ? widget.imageAssets
-        : const ['assets/images/sample_hall.png'];
+    final totalCount =
+        widget.memoryImages.length + widget.imageAssets.length;
+    final hasAny = totalCount > 0;
+    final itemCount = hasAny ? totalCount : 1;
 
     return SizedBox(
       height: AppSizes.detailsImageHeight,
@@ -53,11 +58,25 @@ class _ListingImageGalleryState extends State<ListingImageGallery> {
         children: [
           PageView.builder(
             controller: _pageController,
-            itemCount: images.length,
+            itemCount: itemCount,
             onPageChanged: (index) => setState(() => _currentPage = index),
             itemBuilder: (context, index) {
+              if (!hasAny) {
+                return Image.asset(
+                  'assets/images/sample_hall.png',
+                  fit: BoxFit.cover,
+                );
+              }
+              if (index < widget.memoryImages.length) {
+                return Image.memory(
+                  widget.memoryImages[index],
+                  fit: BoxFit.cover,
+                );
+              }
+              final assetPath =
+                  widget.imageAssets[index - widget.memoryImages.length];
               return Image.asset(
-                images[index],
+                assetPath,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
                   color: colorScheme.surfaceContainerHighest,
@@ -106,7 +125,7 @@ class _ListingImageGalleryState extends State<ListingImageGallery> {
               ),
             ),
           ),
-          if (images.length > 1) ...[
+          if (itemCount > 1) ...[
             PositionedDirectional(
               start: AppSpacing.xs,
               top: 0,
@@ -133,7 +152,7 @@ class _ListingImageGalleryState extends State<ListingImageGallery> {
               bottom: 0,
               child: Center(
                 child: IconButton(
-                  onPressed: _currentPage < images.length - 1
+                  onPressed: _currentPage < itemCount - 1
                       ? () => _pageController.nextPage(
                           duration: AppDurations.fast,
                           curve: Curves.easeOut,
@@ -153,7 +172,7 @@ class _ListingImageGalleryState extends State<ListingImageGallery> {
               end: 0,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(images.length, (index) {
+                children: List.generate(itemCount, (index) {
                   final active = index == _currentPage;
                   return AnimatedContainer(
                     duration: AppDurations.fast,

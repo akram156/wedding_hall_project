@@ -1,44 +1,66 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:wedding_hall_project/core/constants/app_constants.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:wedding_hall_project/pages/ContainerPage.dart';
 import 'package:wedding_hall_project/core/navigation/app_routes.dart';
+import 'package:wedding_hall_project/features/listings/models/listing_model.dart';
+import 'package:wedding_hall_project/pages/ContainerPage.dart';
 
 class ConfimPublication extends StatefulWidget {
-  ConfimPublication({super.key});
+  const ConfimPublication({super.key, this.listing});
+
+  final ListingModel? listing;
 
   @override
   State<ConfimPublication> createState() => _ConfimPublicationState();
 }
 
 class _ConfimPublicationState extends State<ConfimPublication> {
+  void _handleViewListing() {
+    if (widget.listing != null) {
+      Navigator.of(context).pushReplacementNamed(
+        AppRoutes.listingDetails,
+        arguments: widget.listing,
+      );
+      return;
+    }
+    Navigator.of(context).maybePop();
+  }
+
+  void _handleBackToHome() {
+    Navigator.of(context).pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(builder: (_) => const ContainerPage()),
+      (_) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: colorScheme.surface,
         elevation: AppSizes.appBarElevation,
-        shadowColor: Theme.of(
-          context,
-        ).colorScheme.onSurface.withValues(alpha: AppOpacity.appBarShadow),
+        shadowColor: colorScheme.onSurface.withValues(
+          alpha: AppOpacity.appBarShadow,
+        ),
         surfaceTintColor: Colors.transparent,
-
         title: Text(
           'listing.publishTitle'.tr(),
-          style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-            color: Theme.of(context).colorScheme.primary,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colorScheme.primary,
             fontSize: AppTextStyles.fsAppBarLarge,
             fontWeight: AppTextStyles.weightBold,
           ),
         ),
-
         centerTitle: false,
       ),
       body: Container(
         decoration: BoxDecoration(
           image: DecorationImage(
             image: AssetImage(
-              Theme.of(context).brightness == Brightness.dark
+              theme.brightness == Brightness.dark
                   ? 'assets/images/floral_bg_dark.png'
                   : 'assets/images/floral_bg_light.png',
             ),
@@ -46,8 +68,10 @@ class _ConfimPublicationState extends State<ConfimPublication> {
             alignment: Alignment.bottomCenter,
           ),
         ),
-        padding: EdgeInsets.all(AppSpacing.s20),
-        child: Center(
+        padding: const EdgeInsetsDirectional.all(AppSpacing.s20),
+        child: SafeArea(
+          top: false,
+          child: Center(
           child: Column(
             spacing: AppSpacing.s20,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -56,75 +80,60 @@ class _ConfimPublicationState extends State<ConfimPublication> {
                 height: AppSizes.d80,
                 width: AppSizes.d80,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.all(
+                  color: colorScheme.surfaceContainerHighest,
+                  borderRadius: const BorderRadius.all(
                     Radius.circular(AppRadius.pill),
                   ),
                 ),
                 child: Icon(
                   Icons.check,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: colorScheme.primary,
                   size: AppSizes.d40,
                 ),
               ),
               Text(
                 'listing.publishedTitle'.tr(),
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
                   fontSize: AppTextStyles.fs25,
                   fontWeight: AppTextStyles.weightBlack,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: colorScheme.primary,
                 ),
               ),
-              Text('listing.publicationSuccess'.tr()),
+              Text(
+                'listing.publicationSuccess'.tr(),
+                textAlign: TextAlign.center,
+              ),
               TextButton(
-                onPressed: () {
-                  Navigator.of(context).popUntil(
-                    (route) => route.settings.name == AppRoutes.myListings,
-                  );
-                },
-                child: Text(
-                  'listing.viewListing'.tr(),
-                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                    color: Theme.of(context).colorScheme.onPrimary,
-                  ),
-                ),
+                onPressed: _handleViewListing,
                 style: TextButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  minimumSize: Size(
+                  backgroundColor: colorScheme.primary,
+                  minimumSize: const Size(
                     double.infinity,
                     AppSizes.publicationButtonHeight,
                   ),
                 ),
+                child: Text(
+                  'listing.viewListing'.tr(),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onPrimary,
+                  ),
+                ),
               ),
-              Column(
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.of(context).pushAndRemoveUntil<void>(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const ContainerPage(),
-                        ),
-                        (_) => false,
-                      );
-                    },
-                    child: Text(
-                      'listing.backToHome'.tr(),
-                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
+              TextButton(
+                onPressed: _handleBackToHome,
+                child: Text(
+                  'listing.backToHome'.tr(),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.primary,
+                    decoration: TextDecoration.underline,
+                    decorationColor: colorScheme.primary,
                   ),
-                  Container(
-                    width: AppSizes.d95,
-                    height: AppSizes.d1,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
+        ),
         ),
       ),
     );

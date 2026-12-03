@@ -14,12 +14,16 @@ class ListingCard extends StatelessWidget {
     required this.listing,
     this.isFavourite = false,
     this.onFavouriteToggle,
+    this.onEdit,
+    this.onDelete,
     this.onTap,
   });
 
   final ListingModel listing;
   final bool isFavourite;
   final VoidCallback? onFavouriteToggle;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
   final VoidCallback? onTap;
 
   static String formatPrice(int price) {
@@ -64,25 +68,32 @@ class ListingCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: AppRadius.image,
-                child: Image.asset(
-                  listing.primaryImage,
-                  width: AppSizes.listCardImageWidth + AppSpacing.lg,
-                  height: AppSizes.listCardImageHeight + AppSpacing.xl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    width: AppSizes.listCardImageWidth + AppSpacing.lg,
-                    height: AppSizes.listCardImageHeight + AppSpacing.xl,
-                    color: colorScheme.surfaceContainerHighest,
-                    alignment: Alignment.center,
-                    child: Icon(
-                      listing.type == ListingType.hall
-                          ? Icons.storefront_rounded
-                          : Icons.chair_rounded,
-                      color: colorScheme.secondary,
-                      size: AppSizes.iconLg,
-                    ),
-                  ),
-                ),
+                child: listing.memoryImages.isNotEmpty
+                    ? Image.memory(
+                        listing.memoryImages.first,
+                        width: AppSizes.listCardImageWidth + AppSpacing.lg,
+                        height: AppSizes.listCardImageHeight + AppSpacing.xl,
+                        fit: BoxFit.cover,
+                      )
+                    : Image.asset(
+                        listing.primaryImage,
+                        width: AppSizes.listCardImageWidth + AppSpacing.lg,
+                        height: AppSizes.listCardImageHeight + AppSpacing.xl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Container(
+                          width: AppSizes.listCardImageWidth + AppSpacing.lg,
+                          height: AppSizes.listCardImageHeight + AppSpacing.xl,
+                          color: colorScheme.surfaceContainerHighest,
+                          alignment: Alignment.center,
+                          child: Icon(
+                            listing.type == ListingType.hall
+                                ? Icons.storefront_rounded
+                                : Icons.chair_rounded,
+                            color: colorScheme.secondary,
+                            size: AppSizes.iconLg,
+                          ),
+                        ),
+                      ),
               ),
               const SizedBox(width: AppSpacing.imageTextGap),
               Expanded(
@@ -193,23 +204,52 @@ class ListingCard extends StatelessWidget {
                               ],
                             ),
                           ),
-                          SizedBox(
-                            width: AppSizes.fab - AppSpacing.sm,
-                            height: AppSizes.fab - AppSpacing.sm,
-                            child: IconButton(
-                              onPressed: onFavouriteToggle,
-                              tooltip: isFavourite
-                                  ? 'favourites.removeFavouriteTooltip'.tr()
-                                  : 'listings.favouriteTooltip'.tr(),
-                              icon: Icon(
-                                isFavourite
-                                    ? Icons.favorite_rounded
-                                    : Icons.favorite_border_rounded,
-                                color: colorScheme.secondary,
-                                size: AppSizes.iconMd,
+                          if (onEdit != null)
+                            SizedBox(
+                              width: AppSizes.fab - AppSpacing.sm,
+                              height: AppSizes.fab - AppSpacing.sm,
+                              child: IconButton(
+                                onPressed: onEdit,
+                                tooltip: 'myListings.editTooltip'.tr(),
+                                icon: Icon(
+                                  Icons.edit_outlined,
+                                  color: colorScheme.primary,
+                                  size: AppSizes.iconMd,
+                                ),
                               ),
                             ),
-                          ),
+                          if (onDelete != null)
+                            SizedBox(
+                              width: AppSizes.fab - AppSpacing.sm,
+                              height: AppSizes.fab - AppSpacing.sm,
+                              child: IconButton(
+                                onPressed: onDelete,
+                                tooltip: 'myListings.deleteTooltip'.tr(),
+                                icon: Icon(
+                                  Icons.delete_outline_rounded,
+                                  color: colorScheme.error,
+                                  size: AppSizes.iconMd,
+                                ),
+                              ),
+                            ),
+                          if (onEdit == null && onDelete == null)
+                            SizedBox(
+                              width: AppSizes.fab - AppSpacing.sm,
+                              height: AppSizes.fab - AppSpacing.sm,
+                              child: IconButton(
+                                onPressed: onFavouriteToggle,
+                                tooltip: isFavourite
+                                    ? 'favourites.removeFavouriteTooltip'.tr()
+                                    : 'listings.favouriteTooltip'.tr(),
+                                icon: Icon(
+                                  isFavourite
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  color: colorScheme.secondary,
+                                  size: AppSizes.iconMd,
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ],

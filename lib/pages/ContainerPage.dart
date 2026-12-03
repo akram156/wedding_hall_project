@@ -161,9 +161,11 @@ class _ContainerPageState extends State<ContainerPage> {
         physics: const NeverScrollableScrollPhysics(),
         children: pages,
       ),
-      bottomNavigationBar: Directionality(
-        textDirection: TextDirection.ltr,
-        child: CircleNavBar(
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: CircleNavBar(
           activeIndex: currentPage,
           onTap: _jumpToTab,
           height: AppSizes.bottomNavHeight,
@@ -247,9 +249,10 @@ class _ContainerPageState extends State<ContainerPage> {
             fontWeight: FontWeight.bold,
             color: colorScheme.primary,
           ),
-          inactiveLevelsStyle: TextStyle(
-            fontSize: AppTextStyles.fsSmall,
-            color: colorScheme.onSurface.withValues(alpha: 0),
+            inactiveLevelsStyle: TextStyle(
+              fontSize: AppTextStyles.fsSmall,
+              color: colorScheme.onSurface.withValues(alpha: 0),
+            ),
           ),
         ),
       ),

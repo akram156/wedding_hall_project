@@ -206,63 +206,80 @@ class _ListingsCatalogViewState extends State<ListingsCatalogView> {
             onBack: widget.onBack,
             showBackButton: widget.showBackButton,
           ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              AppSpacing.screenH,
-              AppSpacing.md,
-              AppSpacing.screenH,
-              AppSpacing.sm,
-            ),
-            child: ListingSearchBar(
-              controller: _searchController,
-              hintText: _isHall
-                  ? 'listings.searchHallHint'.tr()
-                  : 'listings.searchSupplyHint'.tr(),
-              activeFilterCount: filter.activeFilterCount,
-              onChanged: _onSearchChanged,
-              onClear: () {
-                _searchController.clear();
-                if (_isHall) {
-                  provider.loadHalls(query: '');
-                } else {
-                  provider.loadSupplies(query: '');
-                }
-              },
-              onFilterTap: _openFilterSheet,
-            ),
-          ),
           Expanded(
-            child: isLoading && items.isEmpty
-                ? const Center(child: CircularProgressIndicator())
-                : items.isEmpty
-                ? EmptyListingsState(
-                    title: _isHall
-                        ? 'listings.noHallsTitle'.tr()
-                        : 'listings.noSuppliesTitle'.tr(),
-                    subtitle: _isHall
-                        ? 'listings.noHallsSubtitle'.tr()
-                        : 'listings.noSuppliesSubtitle'.tr(),
-                    showClearButton:
-                        filter.hasActiveFilters || query.isNotEmpty,
-                    onClearFilters: _clearAll,
-                  )
-                : ListView.separated(
-                    padding: AppSpacing.screenPadding,
-                    itemCount: items.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.listItemGap),
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-                      return ListingCard(
-                        listing: item,
-                        isFavourite: widget.isFavourite?.call(item) ?? false,
-                        onFavouriteToggle: widget.onFavouriteToggle == null
-                            ? null
-                            : () => widget.onFavouriteToggle!(item),
-                        onTap: () => _handleListingTap(item),
-                      );
-                    },
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.screenH,
+                      AppSpacing.md,
+                      AppSpacing.screenH,
+                      AppSpacing.sm,
+                    ),
+                    child: ListingSearchBar(
+                      controller: _searchController,
+                      hintText: _isHall
+                          ? 'listings.searchHallHint'.tr()
+                          : 'listings.searchSupplyHint'.tr(),
+                      activeFilterCount: filter.activeFilterCount,
+                      onChanged: _onSearchChanged,
+                      onClear: () {
+                        _searchController.clear();
+                        if (_isHall) {
+                          provider.loadHalls(query: '');
+                        } else {
+                          provider.loadSupplies(query: '');
+                        }
+                      },
+                      onFilterTap: _openFilterSheet,
+                    ),
                   ),
+                  Expanded(
+                    child: isLoading && items.isEmpty
+                        ? const Center(child: CircularProgressIndicator())
+                        : items.isEmpty
+                        ? EmptyListingsState(
+                            title: _isHall
+                                ? 'listings.noHallsTitle'.tr()
+                                : 'listings.noSuppliesTitle'.tr(),
+                            subtitle: _isHall
+                                ? 'listings.noHallsSubtitle'.tr()
+                                : 'listings.noSuppliesSubtitle'.tr(),
+                            showClearButton:
+                                filter.hasActiveFilters || query.isNotEmpty,
+                            onClearFilters: _clearAll,
+                          )
+                        : RefreshIndicator(
+                            onRefresh: () => _isHall
+                                ? provider.loadHalls()
+                                : provider.loadSupplies(),
+                            child: ListView.separated(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: AppSpacing.screenPadding,
+                              itemCount: items.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: AppSpacing.listItemGap),
+                              itemBuilder: (context, index) {
+                                final item = items[index];
+                                return ListingCard(
+                                  listing: item,
+                                  isFavourite:
+                                      widget.isFavourite?.call(item) ?? false,
+                                  onFavouriteToggle:
+                                      widget.onFavouriteToggle == null
+                                      ? null
+                                      : () => widget.onFavouriteToggle!(item),
+                                  onTap: () => _handleListingTap(item),
+                                );
+                              },
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

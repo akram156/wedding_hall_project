@@ -240,6 +240,28 @@
     "guestCountSample": "{} ضيف",
     "flowerDecoration": "تنسيق الزهور",
     "algiers": "الجزائر",
-    "decoration": "الديكور"
+    "decoration": "الديكور",
+    "editTitle": "تعديل إعلانك",
+    "update": "حفظ التغييرات",
+    "deliveryAvailable": "التوصيل متاح",
+    "imagePickFailed": "تعذر اختيار الصورة. يرجى المحاولة مرة أخرى.",
+    "coverImageRequired": "يرجى إضافة صورة غلاف واحدة على الأقل.",
+    "validation": {
+      "required": "هذا الحقل مطلوب",
+      "invalidNumber": "أدخل رقماً موجباً صحيحاً",
+      "invalidPhone": "أدخل رقم هاتف جزائري صحيح (مثال: 0554616592)"
+    }
+  },
+  "myListings": {
+    "editTooltip": "تعديل الإعلان",
+    "deleteTooltip": "حذف الإعلان",
+    "deleteTitle": "حذف الإعلان؟",
+    "deleteMessage": "هل أنت متأكد أنك تريد إزالة \"{title}\"؟ لا يمكن التراجع عن هذا الإجراء.",
+    "deleteCancel": "إلغاء",
+    "deleteConfirm": "حذف",
+    "deletedSuccess": "تم حذف الإعلان",
+    "providerOnlyTitle": "حساب مزود خدمة مطلوب",
+    "providerOnlySubtitle": "سجّل الدخول بحساب مزود خدمة لنشر وإدارة القاعات والمستلزمات الخاصة بك.",
+    "signInButton": "تسجيل الدخول"
   }
 }

@@ -240,6 +240,28 @@
     "guestCountSample": "{} guests",
     "flowerDecoration": "Flower decoration",
     "algiers": "Algiers",
-    "decoration": "Decoration"
+    "decoration": "Decoration",
+    "editTitle": "Edit your listing",
+    "update": "Save changes",
+    "deliveryAvailable": "Delivery available",
+    "imagePickFailed": "Could not pick image. Please try again.",
+    "coverImageRequired": "Please add at least one cover image.",
+    "validation": {
+      "required": "This field is required",
+      "invalidNumber": "Enter a valid positive number",
+      "invalidPhone": "Enter a valid Algerian phone (e.g. 0554616592)"
+    }
+  },
+  "myListings": {
+    "editTooltip": "Edit listing",
+    "deleteTooltip": "Delete listing",
+    "deleteTitle": "Delete listing?",
+    "deleteMessage": "Are you sure you want to remove \"{title}\"? This action cannot be undone.",
+    "deleteCancel": "Cancel",
+    "deleteConfirm": "Delete",
+    "deletedSuccess": "Listing deleted",
+    "providerOnlyTitle": "Provider account required",
+    "providerOnlySubtitle": "Sign in with a provider account to publish and manage your halls and supplies.",
+    "signInButton": "Sign in"
   }
 }
