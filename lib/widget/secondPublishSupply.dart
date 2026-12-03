@@ -142,181 +142,275 @@ class _SecondPublishSupplyState extends State<SecondPublishSupply> {
     return Column(
       children: [
         // Scrollable form
-        SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Number of units
-              Text(
-                'listing.numberOfUnits'.tr(),
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                  fontSize: AppTextStyles.fsSmall,
-                ),
-              ),
-
-              SizedBox(height: AppSpacing.s7),
-
-              TextField(
-                controller: unitsController,
-                keyboardType: TextInputType.number,
-                decoration: fieldDecoration(
-                  hint: 'listing.countableSupplyHint'.tr(),
-                ),
-              ),
-
-              SizedBox(height: AppSpacing.s18),
-
-              // Price and unit
-              Text(
-                'listing.price'.tr(),
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                  fontSize: AppTextStyles.fsSmall,
-                ),
-              ),
-
-              SizedBox(height: AppSpacing.s7),
-
-              Row(
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: TextField(
-                      controller: priceController,
-                      keyboardType: TextInputType.number,
-                      decoration: fieldDecoration(
-                        hint: '0',
-                        prefixText: '${'common.dzCurrency'.tr()} ',
-                      ),
-                    ),
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Number of units
+                Text(
+                  'listing.numberOfUnits'.tr(),
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    fontSize: AppTextStyles.fsSmall,
                   ),
-
-                  SizedBox(width: AppSpacing.sm),
-
-                  Expanded(
-                    flex: 1,
-                    child: DropdownButtonFormField<String>(
-                      value: selectedUnit,
-                      decoration: fieldDecoration(hint: 'listing.unit'.tr()),
-                      icon: Icon(Icons.keyboard_arrow_down, size: AppSizes.d20),
-                      items: units.map((unit) {
-                        return DropdownMenuItem<String>(
-                          value: unit,
-                          child: Text(
-                            unit.tr(),
-                            style: Theme.of(context).textTheme.bodyMedium!
-                                .copyWith(fontSize: AppTextStyles.fsSmall),
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          selectedUnit = value;
-                        });
-                      },
-                    ),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: AppSpacing.s18),
-
-              // Availability
-              Text(
-                'listing.availability'.tr(),
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                  fontSize: AppTextStyles.fsSmall,
                 ),
-              ),
 
-              SizedBox(height: AppSpacing.s7),
+                SizedBox(height: AppSpacing.s7),
 
-              InkWell(
-                onTap: chooseAvailability,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: InputDecorator(
-                  decoration: fieldDecoration(hint: 'listing.selectDates'.tr())
-                      .copyWith(
-                        suffixIcon: Icon(
-                          Icons.keyboard_arrow_down,
-                          color: Theme.of(context).colorScheme.secondary,
+                TextField(
+                  controller: unitsController,
+                  keyboardType: TextInputType.number,
+                  decoration: fieldDecoration(
+                    hint: 'listing.countableSupplyHint'.tr(),
+                  ),
+                ),
+
+                SizedBox(height: AppSpacing.s18),
+
+                // Price and unit
+                Text(
+                  'listing.price'.tr(),
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    fontSize: AppTextStyles.fsSmall,
+                  ),
+                ),
+
+                SizedBox(height: AppSpacing.s7),
+
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        controller: priceController,
+                        keyboardType: TextInputType.number,
+                        decoration: fieldDecoration(
+                          hint: '0',
+                          prefixText: '${'common.dzCurrency'.tr()} ',
                         ),
                       ),
-                  child: Text(
-                    availability == null
-                        ? 'listing.selectDates'.tr()
-                        : '${availability!.start.day}/${availability!.start.month}/${availability!.start.year} - ${availability!.end.day}/${availability!.end.month}/${availability!.end.year}',
-                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      fontSize: AppTextStyles.fsSmall,
-                      color: availability == null
-                          ? Theme.of(context).colorScheme.onSurface.withValues(
-                              alpha: AppOpacity.hint,
-                            )
-                          : Theme.of(context).colorScheme.onSurface,
+                    ),
+
+                    SizedBox(width: AppSpacing.sm),
+
+                    Expanded(
+                      flex: 1,
+                      child: DropdownButtonFormField<String>(
+                        value: selectedUnit,
+                        decoration: fieldDecoration(hint: 'listing.unit'.tr()),
+                        icon: Icon(
+                          Icons.keyboard_arrow_down,
+                          size: AppSizes.d20,
+                        ),
+                        items: units.map((unit) {
+                          return DropdownMenuItem<String>(
+                            value: unit,
+                            child: Text(
+                              unit.tr(),
+                              style: Theme.of(context).textTheme.bodyMedium!
+                                  .copyWith(fontSize: AppTextStyles.fsSmall),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            selectedUnit = value;
+                          });
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: AppSpacing.s18),
+
+                // Availability
+                Text(
+                  'listing.availability'.tr(),
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    fontSize: AppTextStyles.fsSmall,
+                  ),
+                ),
+
+                SizedBox(height: AppSpacing.s7),
+
+                InkWell(
+                  onTap: chooseAvailability,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  child: InputDecorator(
+                    decoration:
+                        fieldDecoration(
+                          hint: 'listing.selectDates'.tr(),
+                        ).copyWith(
+                          suffixIcon: Icon(
+                            Icons.keyboard_arrow_down,
+                            color: Theme.of(context).colorScheme.secondary,
+                          ),
+                        ),
+                    child: Text(
+                      availability == null
+                          ? 'listing.selectDates'.tr()
+                          : '${availability!.start.day}/${availability!.start.month}/${availability!.start.year} - ${availability!.end.day}/${availability!.end.month}/${availability!.end.year}',
+                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        fontSize: AppTextStyles.fsSmall,
+                        color: availability == null
+                            ? Theme.of(context).colorScheme.onSurface
+                                  .withValues(alpha: AppOpacity.hint)
+                            : Theme.of(context).colorScheme.onSurface,
+                      ),
                     ),
                   ),
                 ),
-              ),
 
-              SizedBox(height: AppSpacing.s18),
+                SizedBox(height: AppSpacing.s18),
 
-              // Cover image selector
-              InkWell(
-                onTap: pickCoverImage,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: Container(
-                  width: double.infinity,
-                  height: AppSizes.d115,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      style: BorderStyle.solid,
+                // Cover image selector
+                InkWell(
+                  onTap: pickCoverImage,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  child: Container(
+                    width: double.infinity,
+                    height: AppSizes.d115,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      border: Border.all(
+                        color: Theme.of(context).colorScheme.outline,
+                        style: BorderStyle.solid,
+                      ),
+                    ),
+                    child: coverImage == null
+                        ? Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.add_photo_alternate_outlined,
+                                color: Theme.of(context).colorScheme.secondary,
+                                size: AppSizes.d27,
+                              ),
+                              SizedBox(height: AppSpacing.sm),
+                              Text(
+                                'listing.addCoverImage'.tr(),
+                                style: Theme.of(context).textTheme.bodyMedium!
+                                    .copyWith(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.secondary,
+                                      fontSize: AppTextStyles.fsSmall,
+                                    ),
+                              ),
+                            ],
+                          )
+                        : Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.thumbnail,
+                                ),
+                                child: Image.file(
+                                  File(coverImage!.path),
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              Positioned(
+                                top: AppSpacing.xxs,
+                                right: AppSpacing.xxs,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      coverImage = null;
+                                    });
+                                  },
+                                  child: CircleAvatar(
+                                    radius: AppSizes.d11,
+                                    backgroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.surface,
+                                    child: Icon(
+                                      Icons.close,
+                                      size: AppSizes.d14,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+
+                SizedBox(height: AppSpacing.md),
+
+                // Additional supply images selector
+                InkWell(
+                  onTap: pickSupplyImages,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  child: Container(
+                    width: double.infinity,
+                    height: AppSizes.d115,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      border: Border.all(
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.add_photo_alternate_outlined,
+                          color: Theme.of(context).colorScheme.secondary,
+                          size: AppSizes.d27,
+                        ),
+                        SizedBox(height: AppSpacing.sm),
+                        Text(
+                          'listing.addSupplyImages'.tr(),
+                          style: Theme.of(context).textTheme.bodyMedium!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                                fontSize: AppTextStyles.fsSmall,
+                              ),
+                        ),
+                      ],
                     ),
                   ),
-                  child: coverImage == null
-                      ? Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.add_photo_alternate_outlined,
-                              color: Theme.of(context).colorScheme.secondary,
-                              size: AppSizes.d27,
-                            ),
-                            SizedBox(height: AppSpacing.sm),
-                            Text(
-                              'listing.addCoverImage'.tr(),
-                              style: Theme.of(context).textTheme.bodyMedium!
-                                  .copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.secondary,
-                                    fontSize: AppTextStyles.fsSmall,
-                                  ),
-                            ),
-                          ],
-                        )
-                      : Stack(
+                ),
+
+                SizedBox(height: AppSpacing.md),
+
+                // Additional images thumbnails
+                SizedBox(
+                  height: AppSizes.d75,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: supplyImages.length,
+                    itemBuilder: (context, index) {
+                      return Container(
+                        width: AppSizes.d85,
+                        margin: EdgeInsets.only(right: AppSpacing.sm),
+                        child: Stack(
                           children: [
                             ClipRRect(
                               borderRadius: BorderRadius.circular(
-                                AppRadius.thumbnail,
+                                AppRadius.fieldSmall,
                               ),
                               child: Image.file(
-                                File(coverImage!.path),
-                                width: double.infinity,
+                                File(supplyImages[index].path),
+                                width: AppSizes.d85,
+                                height: AppSizes.d75,
                                 fit: BoxFit.cover,
                               ),
                             ),
+
                             Positioned(
                               top: AppSpacing.xxs,
                               right: AppSpacing.xxs,
                               child: GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    coverImage = null;
-                                  });
-                                },
+                                onTap: () => removeSupplyImage(index),
                                 child: CircleAvatar(
                                   radius: AppSizes.d11,
                                   backgroundColor: Theme.of(
@@ -334,97 +428,12 @@ class _SecondPublishSupplyState extends State<SecondPublishSupply> {
                             ),
                           ],
                         ),
-                ),
-              ),
-
-              SizedBox(height: AppSpacing.md),
-
-              // Additional supply images selector
-              InkWell(
-                onTap: pickSupplyImages,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: Container(
-                  width: double.infinity,
-                  height: AppSizes.d115,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.add_photo_alternate_outlined,
-                        color: Theme.of(context).colorScheme.secondary,
-                        size: AppSizes.d27,
-                      ),
-                      SizedBox(height: AppSpacing.sm),
-                      Text(
-                        'listing.addSupplyImages'.tr(),
-                        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                          color: Theme.of(context).colorScheme.secondary,
-                          fontSize: AppTextStyles.fsSmall,
-                        ),
-                      ),
-                    ],
+                      );
+                    },
                   ),
                 ),
-              ),
-
-              SizedBox(height: AppSpacing.md),
-
-              // Additional images thumbnails
-              SizedBox(
-                height: AppSizes.d75,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: supplyImages.length,
-                  itemBuilder: (context, index) {
-                    return Container(
-                      width: AppSizes.d85,
-                      margin: EdgeInsets.only(right: AppSpacing.sm),
-                      child: Stack(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.fieldSmall,
-                            ),
-                            child: Image.file(
-                              File(supplyImages[index].path),
-                              width: AppSizes.d85,
-                              height: AppSizes.d75,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-
-                          Positioned(
-                            top: AppSpacing.xxs,
-                            right: AppSpacing.xxs,
-                            child: GestureDetector(
-                              onTap: () => removeSupplyImage(index),
-                              child: CircleAvatar(
-                                radius: AppSizes.d11,
-                                backgroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.surface,
-                                child: Icon(
-                                  Icons.close,
-                                  size: AppSizes.d14,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
 

@@ -77,17 +77,18 @@ class _PublishSupplyState extends State<PublishSupply> {
                   : 'assets/images/floral_bg_light.png',
             ),
             fit: BoxFit.cover,
+            alignment: Alignment.bottomCenter,
           ),
         ),
         child: Padding(
           padding: EdgeInsets.all(AppSpacing.s20),
           child: Column(
-            spacing: AppSpacing.s80,
+            spacing: AppSpacing.lg,
             children: [
               Container(
                 margin: EdgeInsets.symmetric(
                   horizontal: AppSpacing.s0,
-                  vertical: AppSpacing.s30,
+                  vertical: AppSpacing.sm,
                 ),
                 width: double.infinity,
                 child: Row(

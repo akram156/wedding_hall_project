@@ -24,17 +24,21 @@ class ProfilePage extends StatefulWidget {
     this.authProvider,
     this.profileRepository,
     this.onCreateAccountTap,
+    this.onSignInTap,
     this.onOpenMyListings,
     this.onGoToFavourites,
     this.onBack,
+    this.showBackButton = true,
   });
 
   final AuthProvider? authProvider;
   final ProfileRepository? profileRepository;
   final VoidCallback? onCreateAccountTap;
+  final VoidCallback? onSignInTap;
   final VoidCallback? onOpenMyListings;
   final VoidCallback? onGoToFavourites;
   final VoidCallback? onBack;
+  final bool showBackButton;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -95,6 +99,33 @@ class _ProfilePageState extends State<ProfilePage> {
                   authProvider: _authProvider,
                   onSignedIn: () => Navigator.of(signInContext).pop(),
                   onSignUpTap: () => Navigator.of(signInContext).pop(),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openSignInFlow() {
+    if (widget.onSignInTap != null) {
+      widget.onSignInTap!();
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (routeContext) => SignInPage(
+          authProvider: _authProvider,
+          onSignedIn: () => Navigator.of(routeContext).pop(),
+          onSignUpTap: () {
+            Navigator.of(routeContext).pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (signUpContext) => SignUpPage(
+                  authProvider: _authProvider,
+                  onRegistered: () => Navigator.of(signUpContext).pop(),
+                  onSignInTap: () => Navigator.of(signUpContext).pop(),
                 ),
               ),
             );
@@ -200,7 +231,8 @@ class _ProfilePageState extends State<ProfilePage> {
             title: 'profile.title'.tr(),
             onBack: widget.onBack,
             showBackButton:
-                widget.onBack != null || Navigator.of(context).canPop(),
+                widget.showBackButton &&
+                (widget.onBack != null || Navigator.of(context).canPop()),
           ),
           Expanded(
             child: SafeArea(
@@ -261,9 +293,39 @@ class _ProfilePageState extends State<ProfilePage> {
                             padding: const EdgeInsetsDirectional.symmetric(
                               horizontal: AppSpacing.md,
                             ),
-                            child: AfrahPrimaryButton(
-                              label: 'profile.createAccountButton'.tr(),
-                              onPressed: _openSignUpFlow,
+                            child: Column(
+                              children: [
+                                AfrahPrimaryButton(
+                                  label: 'profile.createAccountButton'.tr(),
+                                  onPressed: _openSignUpFlow,
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: AppSizes.buttonHeight,
+                                  child: OutlinedButton(
+                                    onPressed: _openSignInFlow,
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: colorScheme.secondary,
+                                      side: BorderSide(
+                                        color: colorScheme.secondary,
+                                        width: AppSizes.borderThin,
+                                      ),
+                                      shape: const RoundedRectangleBorder(
+                                        borderRadius: AppRadius.button,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'auth.signInButton'.tr(),
+                                      style: theme.textTheme.labelLarge
+                                          ?.merge(AppTextStyles.button)
+                                          .copyWith(
+                                            color: colorScheme.secondary,
+                                          ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],

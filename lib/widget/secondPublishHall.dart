@@ -19,10 +19,10 @@ class _SecondpublishhallState extends State<Secondpublishhall> {
   final Set<String> selectedFeatures = {};
 
   final List<String> features = [
-    'listing.separateRooms'.tr(),
-    'listing.parking'.tr(),
-    'listing.kitchen'.tr(),
-    'listing.airConditioner'.tr(),
+    'listing.separateRooms',
+    'listing.parking',
+    'listing.kitchen',
+    'listing.airConditioner',
   ];
 
   // Reusable decoration for text fields
@@ -76,131 +76,132 @@ class _SecondpublishhallState extends State<Secondpublishhall> {
     return Column(
       children: [
         // Form content
-        SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Features
-              Text('listing.features'.tr()),
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Features
+                Text('listing.features'.tr()),
 
-              ...features.map((feature) {
-                return CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  visualDensity: VisualDensity.compact,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  activeColor: Theme.of(context).colorScheme.secondary,
-                  title: Text(
-                    feature.tr(),
-                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      fontSize: AppTextStyles.fsLabel,
+                ...features.map((feature) {
+                  return CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    activeColor: Theme.of(context).colorScheme.secondary,
+                    title: Text(
+                      feature.tr(),
+                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        fontSize: AppTextStyles.fsLabel,
+                      ),
+                    ),
+                    value: selectedFeatures.contains(feature),
+                    onChanged: (value) {
+                      setState(() {
+                        if (value == true) {
+                          selectedFeatures.add(feature);
+                        } else {
+                          selectedFeatures.remove(feature);
+                        }
+                      });
+                    },
+                  );
+                }),
+
+                Divider(),
+
+                // Number of rooms
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('listing.numberOfRooms'.tr()),
+                    Row(
+                      children: [
+                        IconButton(
+                          onPressed: numberOfRooms > 1
+                              ? () {
+                                  setState(() {
+                                    numberOfRooms--;
+                                  });
+                                }
+                              : null,
+                          icon: Icon(Icons.remove),
+                        ),
+                        Text('$numberOfRooms'),
+                        IconButton(
+                          onPressed: () {
+                            setState(() {
+                              numberOfRooms++;
+                            });
+                          },
+                          icon: Icon(Icons.add),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+
+                Divider(),
+
+                // Price
+                Text('listing.price'.tr()),
+                SizedBox(height: AppSpacing.sm),
+                TextField(
+                  keyboardType: TextInputType.number,
+                  decoration: fieldDecoration(
+                    hint: '0',
+                    prefixText: '${'common.dzCurrency'.tr()} ',
+                  ),
+                ),
+
+                SizedBox(height: AppSpacing.s15),
+
+                // Availability
+                Text('listing.availability'.tr()),
+                SizedBox(height: AppSpacing.sm),
+
+                InkWell(
+                  onTap: chooseDate,
+                  child: InputDecorator(
+                    decoration: fieldDecoration(
+                      suffixIcon: Icon(
+                        Icons.calendar_month,
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
+                    ),
+                    child: Text(
+                      selectedDate == null
+                          ? 'listing.selectDates'.tr()
+                          : '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}',
+                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        color: selectedDate == null
+                            ? Theme.of(context).colorScheme.onSurface
+                                  .withValues(alpha: AppOpacity.hint)
+                            : Theme.of(context).colorScheme.onSurface,
+                      ),
                     ),
                   ),
-                  value: selectedFeatures.contains(feature),
-                  onChanged: (value) {
-                    setState(() {
-                      if (value == true) {
-                        selectedFeatures.add(feature);
-                      } else {
-                        selectedFeatures.remove(feature);
-                      }
-                    });
-                  },
-                );
-              }),
-
-              Divider(),
-
-              // Number of rooms
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('listing.numberOfRooms'.tr()),
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: numberOfRooms > 1
-                            ? () {
-                                setState(() {
-                                  numberOfRooms--;
-                                });
-                              }
-                            : null,
-                        icon: Icon(Icons.remove),
-                      ),
-                      Text('$numberOfRooms'),
-                      IconButton(
-                        onPressed: () {
-                          setState(() {
-                            numberOfRooms++;
-                          });
-                        },
-                        icon: Icon(Icons.add),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-
-              Divider(),
-
-              // Price
-              Text('listing.price'.tr()),
-              SizedBox(height: AppSpacing.sm),
-              TextField(
-                keyboardType: TextInputType.number,
-                decoration: fieldDecoration(
-                  hint: '0',
-                  prefixText: '${'common.dzCurrency'.tr()} ',
                 ),
-              ),
 
-              SizedBox(height: AppSpacing.s15),
+                SizedBox(height: AppSpacing.s15),
 
-              // Availability
-              Text('listing.availability'.tr()),
-              SizedBox(height: AppSpacing.sm),
-
-              InkWell(
-                onTap: chooseDate,
-                child: InputDecorator(
+                // Phone number
+                Text('listing.phoneNumber'.tr()),
+                SizedBox(height: AppSpacing.sm),
+                TextField(
+                  keyboardType: TextInputType.phone,
                   decoration: fieldDecoration(
+                    hint: 'listing.phoneExampleHint'.tr(),
                     suffixIcon: Icon(
-                      Icons.calendar_month,
+                      Icons.phone_outlined,
                       color: Theme.of(context).colorScheme.secondary,
                     ),
                   ),
-                  child: Text(
-                    selectedDate == null
-                        ? 'listing.selectDates'.tr()
-                        : '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}',
-                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      color: selectedDate == null
-                          ? Theme.of(context).colorScheme.onSurface.withValues(
-                              alpha: AppOpacity.hint,
-                            )
-                          : Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
                 ),
-              ),
-
-              SizedBox(height: AppSpacing.s15),
-
-              // Phone number
-              Text('listing.phoneNumber'.tr()),
-              SizedBox(height: AppSpacing.sm),
-              TextField(
-                keyboardType: TextInputType.phone,
-                decoration: fieldDecoration(
-                  hint: 'listing.phoneExampleHint'.tr(),
-                  suffixIcon: Icon(
-                    Icons.phone_outlined,
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
 

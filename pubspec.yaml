@@ -39,6 +39,7 @@ dependencies:
   google_fonts: 6.3.3
   easy_localization: ^3.0.8
   image_picker: ^1.2.4
+  flutter_speed_dial: 8.0.0
 
 dev_dependencies:
   flutter_test:

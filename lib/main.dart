@@ -44,17 +44,29 @@ void main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  TextTheme _getTextTheme(BuildContext context) {
-    final baseTextTheme = Theme.of(context).textTheme;
-    return context.locale.languageCode == 'ar'
+  TextTheme _getTextTheme(
+    BuildContext context, {
+    required ThemeData baseTheme,
+  }) {
+    final baseTextTheme = baseTheme.textTheme;
+    final themed = context.locale.languageCode == 'ar'
         ? GoogleFonts.tajawalTextTheme(baseTextTheme)
         : GoogleFonts.interTextTheme(baseTextTheme);
+    final onSurface = baseTheme.colorScheme.onSurface;
+    return themed.apply(bodyColor: onSurface, displayColor: onSurface);
   }
 
   @override
   Widget build(BuildContext context) {
     final themeProvider = context.watch<ThemeProvider>();
-    final textTheme = _getTextTheme(context);
+    final lightTextTheme = _getTextTheme(
+      context,
+      baseTheme: AppTheme.lightTheme,
+    );
+    final darkTextTheme = _getTextTheme(
+      context,
+      baseTheme: AppTheme.darkTheme,
+    );
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -62,8 +74,8 @@ class MyApp extends StatelessWidget {
       localizationsDelegates: context.localizationDelegates,
       supportedLocales: context.supportedLocales,
       locale: context.locale,
-      theme: AppTheme.lightTheme.copyWith(textTheme: textTheme),
-      darkTheme: AppTheme.darkTheme.copyWith(textTheme: textTheme),
+      theme: AppTheme.lightTheme.copyWith(textTheme: lightTextTheme),
+      darkTheme: AppTheme.darkTheme.copyWith(textTheme: darkTextTheme),
       themeMode: themeProvider.themeMode,
       routes: {AppRoutes.myListings: (_) => Listing()},
       onGenerateRoute: (settings) {

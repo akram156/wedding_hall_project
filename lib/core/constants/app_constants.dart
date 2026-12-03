@@ -77,6 +77,7 @@ class AppRadius {
   static const double fieldSmall = 10;
   static const double thumbnail = 11;
   static const double cardLarge = 20;
+  static const double heroBottom = 44;
 
   static const BorderRadius card = BorderRadius.all(Radius.circular(md));
   static const BorderRadius image = BorderRadius.all(Radius.circular(sm));
@@ -88,7 +89,7 @@ class AppRadius {
     top: Radius.circular(xl),
   );
   static const BorderRadius heroBanner = BorderRadius.vertical(
-    bottom: Radius.circular(lg),
+    bottom: Radius.circular(heroBottom),
   );
 }
 

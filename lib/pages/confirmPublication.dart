@@ -43,6 +43,7 @@ class _ConfimPublicationState extends State<ConfimPublication> {
                   : 'assets/images/floral_bg_light.png',
             ),
             fit: BoxFit.cover,
+            alignment: Alignment.bottomCenter,
           ),
         ),
         padding: EdgeInsets.all(AppSpacing.s20),

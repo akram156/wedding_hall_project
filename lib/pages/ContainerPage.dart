@@ -146,7 +146,9 @@ class _ContainerPageState extends State<ContainerPage> {
       FavouritePage(favouritesProvider: favourites, onListingTap: _openListing),
       ProfilePage(
         authProvider: auth,
+        showBackButton: false,
         onCreateAccountTap: () => _openAuth(context, showSignUp: true),
+        onSignInTap: () => _openAuth(context, showSignUp: false),
         onOpenMyListings: _openMyListings,
         onGoToFavourites: () => _jumpToTab(_favouritesTab),
       ),

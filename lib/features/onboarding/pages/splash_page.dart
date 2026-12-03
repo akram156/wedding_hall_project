@@ -52,20 +52,37 @@ class _SplashPageState extends State<SplashPage> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: isDark
+          ? colorScheme.surfaceContainerHighest
+          : theme.scaffoldBackgroundColor,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _triggerComplete,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Positioned.fill(
+            Positioned(
+              top: 0,
+              right: 0,
               child: IgnorePointer(
                 child: Image.asset(
-                  isDark
-                      ? 'assets/images/floral_bg_dark.png'
-                      : 'assets/images/floral_bg_light.png',
-                  fit: BoxFit.cover,
+                  'assets/images/image copy.png',
+                  width: AppSizes.detailsImageHeight,
+                  fit: BoxFit.contain,
+                  alignment: Alignment.topRight,
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              child: IgnorePointer(
+                child: Image.asset(
+                  'assets/images/image.png',
+                  width: AppSizes.detailsImageHeight,
+                  fit: BoxFit.contain,
+                  alignment: Alignment.bottomLeft,
                   excludeFromSemantics: true,
                 ),
               ),
